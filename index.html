@@ -3,144 +3,335 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Safety E-System</title>
+<title>Safety E-System · Tongxiao Power Plant Phase II</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root {
-  --bg:#ffffff;--surface:#f4f6f9;--card:#ffffff;--border:#e4e8ef;--borderHi:#cfd6e0;
-  --amber:#b45309;--amberBg:rgba(217,119,6,0.10);--red:#dc2626;--redBg:rgba(220,38,38,0.08);
-  --green:#059669;--greenBg:rgba(5,150,105,0.10);--blue:#2563eb;--blueBg:rgba(37,99,235,0.08);
-  --purple:#7c3aed;--cyan:#0e8aa8;--text:#1b2433;--textSec:#5b6675;--textMut:#94a0b0;
-  --font:'DM Sans','Noto Sans TC',sans-serif;--mono:'JetBrains Mono','Fira Code',monospace;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.08);--radius:12px;
-}
-*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
-body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;-webkit-font-smoothing:antialiased}
-button{cursor:pointer;font-family:var(--font);transition:all .2s}
-button:hover:not(:disabled){filter:brightness(1.15)}
-input:focus,select:focus,textarea:focus{border-color:var(--amber)!important;box-shadow:0 0 0 2px var(--amberBg);outline:none}
-@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+:root{
+  /* reference design tokens */
+  --bg:#eef2f4;--sf:#fff;--sf2:#f3f6f8;--ink:#0e1c26;--ink2:#3f5160;--mut:#647587;--line:#d9e1e6;--acc:#0a6a82;--accs:#d6ebf1;
+  --maj:#a8201a;--min:#e08a00;--obs:#2a6fdb;--ofi:#7c5cc4;--open:#d4502b;--openbg:#fbe8e1;--closed:#1b7a55;--closedbg:#e0f2ea;--nmdc:#07a152;
+  --disp:"Archivo","Noto Sans TC","Helvetica Neue",Arial,sans-serif;--body:"Public Sans","Noto Sans TC","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  /* legacy names used by the existing pages, re-mapped to the new palette */
+  --surface:#f3f6f8;--card:#fff;--border:#d9e1e6;--borderHi:#c9d3da;
+  --amber:#c25e00;--amberBg:rgba(224,138,0,.13);--red:#b3261e;--redBg:rgba(179,38,30,.09);
+  --green:#1b7a55;--greenBg:rgba(27,122,85,.11);--blue:#2a6fdb;--blueBg:rgba(42,111,219,.09);
+  --purple:#7c5cc4;--cyan:#0a6a82;--text:#0e1c26;--textSec:#3f5160;--textMut:#647587;
+  --font:var(--body);--shadow:none;--radius:8px;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:var(--acc)} a:hover{color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--accs);outline:none}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.01em;text-wrap:balance}
+p{text-wrap:pretty}
+.num{font-variant-numeric:tabular-nums}
+.eb{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+[contenteditable]:empty:before{content:attr(data-placeholder);color:var(--mut)}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-[contenteditable]:empty:before{content:attr(data-placeholder);color:var(--textMut)}
-a{color:var(--amber);text-decoration:none}
 
-/* SIDEBAR */
-.sidebar{width:230px;min-height:100vh;background:linear-gradient(180deg,#fbfcfd,#f4f6f9);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;z-index:100;flex-shrink:0;transition:width .3s;overflow:hidden}
-.sidebar.collapsed{width:56px}
-.sidebar-logo{padding:18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10}
-.sidebar.collapsed .sidebar-logo{padding:18px 10px}
-.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
-.logo-text{overflow:hidden;white-space:nowrap}
-.sidebar.collapsed .logo-text,.sidebar.collapsed .nav-label,.sidebar.collapsed .admin-label{display:none}
-.sidebar nav{flex:1;padding:10px 6px}
-.nav-btn{display:flex;align-items:center;gap:10;width:100%;padding:9px 12px;background:transparent;border:none;border-radius:8px;color:var(--textSec);font-size:12px;font-weight:500;margin-bottom:1px}
-.sidebar.collapsed .nav-btn{padding:9px 13px;justify-content:center}
-.nav-btn.active{background:var(--amberBg);color:var(--amber);font-weight:700}
-.sidebar-footer{padding:10px 6px;border-top:1px solid var(--border)}
-.admin-btn{display:flex;align-items:center;gap:8;width:100%;padding:8px 12px;border:none;border-radius:8px;font-size:11px;font-weight:600}
-.admin-btn.off{background:var(--border);color:var(--textSec)}
-.admin-btn.on{background:var(--greenBg);color:var(--green)}
-.toggle-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:6px;margin-top:4px;background:transparent;border:none;color:var(--textMut);border-radius:6px}
+/* ===== band header with animated site scene ===== */
+.band{background:var(--ink);color:#e9f0f4}
+.band-scene{position:relative;overflow:hidden;isolation:isolate}
+.band-scene>.band-in{position:relative;z-index:2}
+.band-scene .scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.scene-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(14,28,38,.86) 0%,rgba(14,28,38,.55) 36%,rgba(14,28,38,.1) 64%,rgba(14,28,38,0) 100%),linear-gradient(0deg,rgba(14,28,38,.72) 0%,rgba(14,28,38,0) 24%)}
+.scene .sail{animation:sail 26s ease-in-out infinite alternate}@keyframes sail{from{transform:translateX(-60px)}to{transform:translateX(70px)}}
+.scene .sail>g{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(1.6px)}}
+.scene .waves{animation:wave 6s linear infinite}@keyframes wave{to{transform:translateX(-40px)}}
+.scene .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flk .5s ease-in-out infinite alternate}@keyframes flk{from{transform:scale(.85,.8);opacity:.8}to{transform:scale(1.1,1.15);opacity:1}}
+.scene .tw{animation:tw 2.6s ease-in-out infinite;animation-delay:var(--t)}@keyframes tw{50%{opacity:.25}}
+.scene .pipe{animation:pipe 1.6s linear infinite}@keyframes pipe{to{stroke-dashoffset:-22}}
+.band-in{max-width:1380px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 0;display:grid;gap:14px}
+.band .eb{color:#8fb0c0}
+.band-top{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:flex-end}
+.logo{height:clamp(38px,4.6vw,54px);width:auto;display:block;flex:none}
+.band h1{font-size:clamp(22px,2.8vw,32px);font-weight:800;line-height:1.12;margin-top:4px}
+.band .sub{font-size:14px;font-weight:600;color:#b2c1cb;margin-top:5px}
+.band .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:#b2c1cb;margin-top:8px}
+.band .meta b{color:#fff;font-weight:600}
+.band-r{display:grid;gap:10px;justify-items:end}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hbtn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--body);color:#e9f0f4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px;transition:background .15s,border-color .15s}
+.hbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+.hbtn.on{background:#07a152;border-color:#3fd184;color:#fff}
+.admin-badge{font:700 10.5px var(--mono);letter-spacing:.1em;color:#7fd8b2;border:1px solid #3fd184;border-radius:4px;padding:2px 7px}
+#sheetStatus{font-size:12px}
+#sheetStatus span{color:inherit}
+.hdr-eb{display:inline-block;font-size:13px!important;font-weight:800;letter-spacing:.18em!important;padding:6px 15px;margin-bottom:6px;border-radius:999px;border:1px solid #3fd184;box-shadow:0 0 0 3px rgba(7,161,82,.18),0 4px 14px rgba(7,161,82,.35);background:#07a152;color:#fff!important}
+.hdr-eb .zl{display:inline-block;transform-origin:50% 60%;animation:zl var(--zd) ease-in-out infinite;animation-delay:calc(var(--zi)*.13s)}
+@keyframes zl{0%,7%,100%{transform:scale(1);color:#fff;text-shadow:none}3.5%{transform:scale(1.7);color:#fff6b0;text-shadow:0 0 8px rgba(255,246,176,.9)}}
+.tabs{display:flex;flex-wrap:nowrap;gap:1px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#3a5262 transparent}
+.tab{padding:9px 11px 10px;font-size:13px;flex:none;font-weight:600;color:#b2c1cb;background:none;border:0;border-radius:6px 6px 0 0;white-space:nowrap;display:flex;gap:7px;align-items:center;transition:transform .15s,color .15s,background .15s}
+.tab:hover{color:#fff;background:#1a2c38;transform:translateY(-2px)}
+.tab .n{font-family:var(--mono);font-size:11px;opacity:.65}
+.tab .en{font-size:11px;font-weight:500;opacity:.7}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;animation:tabPop .35s cubic-bezier(.2,.8,.2,1)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#0a6a82,#2fa84f,#e08a00,#0a6a82);background-size:300% 100%;animation:tabFlow 3s linear infinite}
+@keyframes tabFlow{to{background-position:300% 0}}@keyframes tabPop{from{transform:translateY(4px);opacity:.6}}
+.tab .cnt{font:600 10.5px var(--mono);background:var(--open);color:#fff;border-radius:999px;padding:0 6px;line-height:16px}
 
-/* MAIN */
-.main{flex:1;min-width:0;padding:22px 26px;max-width:1440px}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.header h1{font-size:20px;font-weight:800;letter-spacing:-.3px}
-.header-sub{margin-top:3px;font-size:11px;color:var(--textMut)}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px}
-.page{animation:fi .3s ease}
+/* ===== layout ===== */
+.wrap{max-width:1380px;margin:0 auto;padding:22px clamp(16px,3vw,32px) 40px}
+.page{display:grid;gap:20px;min-width:0}
 .page[hidden]{display:none!important}
+.page.enter>*{animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both}
+.page.enter>*:nth-child(2){animation-delay:.07s}.page.enter>*:nth-child(3){animation-delay:.14s}.page.enter>*:nth-child(4){animation-delay:.21s}.page.enter>*:nth-child(5){animation-delay:.28s}.page.enter>*:nth-child(6){animation-delay:.35s}.page.enter>*:nth-child(n+7){animation-delay:.42s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes growX{from{width:0}}@keyframes growY{from{transform:scaleY(0)}}@keyframes ringIn{from{stroke-dasharray:0 999}}@keyframes popIn{from{transform:scale(0);opacity:0}}
+.page.enter .bt i,.page.enter .meter i{animation:growX 1.2s cubic-bezier(.2,.7,.2,1) .25s both}
+.page.enter .ring{animation:ringIn 1.3s cubic-bezier(.2,.7,.2,1) .3s both}
+.page.enter .bub{animation:popIn .6s cubic-bezier(.3,1.4,.5,1) .35s both}
+.vh{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;justify-content:space-between}
+.vh h2{font-size:clamp(21px,2.5vw,28px);font-weight:800;margin-top:2px}
+.vh p{margin:4px 0 0;color:var(--ink2);font-size:14px;max-width:72ch}
+.pnav{display:flex;align-items:center;gap:8px}
+.pnav-pos{font:500 12px var(--mono);color:var(--mut);margin-right:4px}
+.pnav-b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--acc);transition:background .15s,color .15s,transform .15s}
+.pnav-b:hover:not(:disabled){background:var(--acc);color:#fff}
+.pnav-b:disabled{opacity:.35;cursor:default}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:18px clamp(14px,2vw,22px);min-width:0}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+.ph h3{font-size:16px;font-weight:700}
+.hint{font-size:12.5px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.g2s{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:stretch}
 
-/* CARDS & STATS */
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;background:var(--sf);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.k{background:var(--sf);padding:14px 16px;display:grid;gap:2px;align-content:start;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line);text-align:left;border:0;border-top:4px solid var(--kc,transparent);animation:kUp .6s cubic-bezier(.2,.8,.2,1) both}
+.kpis .k:nth-child(2){animation-delay:.08s}.kpis .k:nth-child(3){animation-delay:.16s}.kpis .k:nth-child(4){animation-delay:.24s}.kpis .k:nth-child(5){animation-delay:.32s}.kpis .k:nth-child(6){animation-delay:.4s}.kpis .k:nth-child(n+7){animation-delay:.48s}
+@keyframes kUp{from{opacity:0;transform:translateY(10px)}}
+button.k:hover{background:#eef5f8}
+.k .l{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.k .v{font-family:var(--disp);font-weight:800;font-size:28px;line-height:1.15}
+.k .s{font-size:12.5px;color:var(--mut)}
+.meter{height:6px;background:var(--sf2);border-radius:3px;overflow:hidden;display:flex;margin-top:6px;position:relative}
+.meter i{display:block;height:100%}
+.meter::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 2.4s ease-in-out 1.8s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--closed);position:relative;display:inline-block}
+.live-dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(2.6);opacity:0}}
+
+/* overview cards */
+.ocard{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;text-align:left;min-width:0;transition:border-color .15s,box-shadow .15s}
+.ocard:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ocard .cn{font-family:var(--mono);font-size:12px;color:var(--acc);font-weight:500}
+.ocard h3{font-size:17px;font-weight:700}
+.ocard .ins{font-size:13px;color:var(--ink2);margin:0}
+.ocard .go{margin-top:auto;align-self:flex-end;font-size:12.5px;font-weight:600;color:var(--acc);display:inline-flex;gap:6px;align-items:center}
+.ocard:hover .go svg{transform:translateX(3px)}.ocard .go svg{transition:transform .15s}
+.dp{display:flex;flex-wrap:wrap;gap:4px 20px}
+.dp div{display:grid}
+.dp b{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.15}
+.dp span{font-size:11.5px;color:var(--mut)}
+
+/* bars */
+.bars{display:grid;gap:2px}
+.br{display:grid;grid-template-columns:minmax(110px,var(--lw,230px)) minmax(0,1fr) var(--vw,110px);gap:12px;align-items:center;padding:5px 8px;border-radius:5px;border:1px solid transparent;width:100%;background:none;text-align:left;font:inherit;color:inherit}
+button.br{position:relative;padding-right:28px}
+button.br:hover{background:var(--sf2)}
+.br.sel{background:var(--accs);border-color:var(--acc)}
+.bl{font-size:13.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{display:flex;height:14px;gap:1px;background:var(--sf2);border-radius:2px;overflow:hidden}
+.bt i{display:block;height:100%;flex:none}
+.tall .bt{height:20px}.tall .bt i{color:#fff;font:600 11px/20px var(--mono);text-align:center;overflow:hidden;white-space:nowrap}
+.bv{font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap;color:var(--ink2)}
+.bv b{color:var(--ink);font-weight:600}
+.mini .br{padding:3px 0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:8px}
+.mini .bl{font-size:12.5px}.mini .bt{height:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.more{font:600 12.5px var(--body);color:var(--acc);padding:6px 8px;margin-top:4px;background:none;border:0}
+.callout{background:var(--accs);border-radius:6px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+/* magnifier hint on drill-down buttons (reference signature) */
+.mag::after{content:"";position:absolute;right:5px;top:50%;width:15px;height:15px;transform:translateY(-50%);animation:magScan 2.4s ease-in-out infinite;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='35%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23d9f1fb'/%3E%3Cstop offset='1' stop-color='%238fd0ec'/%3E%3C/radialGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e08a00'/%3E%3Cstop offset='1' stop-color='%239a4f00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M19.2 19.2 28.6 28.6' stroke='url(%23h)' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18.6 18.6 21.2 21.2' stroke='%233f5160' stroke-width='5.2'/%3E%3Ccircle cx='12.5' cy='12.5' r='9.5' fill='url(%23g)' stroke='%230e3a52' stroke-width='2.6'/%3E%3Cpath d='M7.6 10.6a5.4 5.4 0 0 1 4.2-4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.mag:hover::after{animation-duration:.9s}
+@keyframes magScan{0%,100%{transform:translateY(-50%) rotate(0)}25%{transform:translateY(-50%) translate(-1.5px,-1px) rotate(-10deg)}50%{transform:translateY(-50%) translate(0,-2px)}75%{transform:translateY(-50%) translate(1.5px,-1px) rotate(10deg)}}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px;padding:12px 14px;display:grid;gap:4px;background:var(--sf);align-content:start;text-align:left;font:inherit;color:inherit;position:relative}
+button.tile:hover{background:var(--sf2)}
+.tile.sel{background:var(--accs);border-color:var(--acc);border-top-color:var(--c)}
+.tile .n{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.05}
+.tile .l{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tile .s{font-size:12px;font-family:var(--mono);color:var(--mut)}
+.tile .od{color:var(--open);font-weight:600}
+
+/* rings */
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ringc{display:grid;justify-items:center;gap:2px;text-align:center;padding:6px;border-radius:8px;background:none;border:1px solid transparent;font:inherit;color:inherit;position:relative}
+button.ringc:hover{background:var(--sf2);border-color:var(--line)}
+.ringc b{font-size:13.5px}
+.ringc span{font-size:12px;color:var(--mut)}
+.ringt{font:800 19px var(--disp);fill:var(--ink)}
+.ring-st{font:700 10.5px var(--mono);letter-spacing:.06em;border-radius:3px;padding:1px 6px;margin-top:3px}
+
+/* heatmap */
+.sx{overflow-x:auto}
+.hm{border-collapse:separate;border-spacing:2px;font-size:12.5px;width:100%;min-width:860px;table-layout:fixed}
+.hm th{font-weight:600;font-size:11px;color:var(--ink2);vertical-align:bottom;text-align:center;line-height:1.2;padding:4px 2px;overflow-wrap:anywhere}
+.hm th.rl{text-align:left;width:190px}
+.hm td.rl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.hm td.c{padding:0;height:34px;border-radius:3px}
+.hm td.c button{width:100%;height:100%;text-align:center;font-family:var(--mono);font-size:12px;border-radius:3px;color:inherit;background:none;border:0}
+.hm td.c button:hover,.hm td.c button.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.hm td.tot,.hm th.tot{font-family:var(--mono);text-align:right;color:var(--ink2);width:56px}
+
+/* priority matrix */
+.pmx{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+@media (max-width:900px){.pmx{grid-template-columns:1fr}}
+.pmx-key{display:grid;gap:10px;background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.pmx-key b{color:var(--ink);font-size:13px}.pmx-key p{margin:2px 0 0}
+.bub{transform-box:fill-box;transform-origin:center;cursor:pointer;transition:filter .15s}
+.bub:hover{filter:brightness(1.12) drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.bub-ring{transform-box:fill-box;transform-origin:center;pointer-events:none;animation:bubRing 1.8s cubic-bezier(0,0,.2,1) infinite}
+@keyframes bubRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+
+/* attention + insights */
+.attn{border:1px solid #f0c4b6;border-left:6px solid #b3261e;background:#fbe8e1;border-radius:8px;padding:16px 22px;display:grid;gap:8px;animation:attnGlow 2s ease-in-out infinite}
+@keyframes attnGlow{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}50%{box-shadow:0 0 0 4px rgba(179,38,30,.16),0 0 18px rgba(179,38,30,.2)}}
+.attn-h{display:flex;gap:10px;align-items:center;font:800 13px var(--mono);letter-spacing:.12em;color:#a33a1c}
+.attn-dot{width:14px;height:14px;flex:none;border-radius:50%;background:#b3261e;position:relative;display:inline-block}
+.attn-dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:#b3261e;animation:ping 1.4s cubic-bezier(0,0,.2,1) infinite}
+.attn ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.attn b{color:var(--ink)}
+.attn .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pillbtn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--body);color:var(--acc);background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:background .15s,color .15s}
+.pillbtn:hover{background:var(--acc);color:#fff}
+.tks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:14px}
+.tk{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(110px,150px);gap:10px 16px;background:var(--sf);border:1px solid var(--line);border-left:5px solid var(--c,var(--acc));border-radius:8px;padding:18px 20px;align-items:start;animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both}
+.tk:nth-child(2){animation-delay:.1s}.tk:nth-child(3){animation-delay:.2s}.tk:nth-child(4){animation-delay:.3s}
+.tk-n{font-family:var(--mono);font-size:13px;color:var(--mut);font-weight:500;padding-top:18px}
+.tk .eb{font-size:11px}
+.tk h3{font-size:17px;margin:3px 0 6px;font-weight:700}
+.tk ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px;font-size:14px;color:var(--ink2)}
+.tk ul b{color:var(--ink)}
+.tk .focus{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13.5px;color:var(--ink)}
+.tk-fig{font-family:var(--disp);font-weight:800;font-size:38px;line-height:1;text-align:right;color:var(--c,var(--ink));padding-top:16px}
+.tk-fig small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--mut);margin-top:6px;line-height:1.3}
+@media (max-width:720px){.tk{grid-template-columns:minmax(0,1fr)}.tk-n,.tk-fig{padding-top:0;text-align:left}}
+.exec{position:relative;overflow:hidden;isolation:isolate;padding:26px 30px 24px;border-radius:10px;color:#e9f0f4;background:linear-gradient(125deg,#08263a 0%,#0e1c26 42%,#0b2f2a 100%);background-size:220% 220%;animation:execBg 14s ease-in-out infinite;box-shadow:0 10px 28px rgba(8,30,44,.28);display:grid;gap:12px}
+@keyframes execBg{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
+.exec::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#00a651,#5fc3dc,#e08a00,#00a651);background-size:300% 100%;animation:tabFlow 6s linear infinite}
+.exec::after{content:"";position:absolute;top:-40%;bottom:-40%;width:28%;left:-40%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:execSweep 7s ease-in-out 1.5s infinite;z-index:-1;pointer-events:none}
+@keyframes execSweep{0%{left:-40%}55%,100%{left:130%}}
+.exec-eb{font:700 15px var(--mono);letter-spacing:.22em;color:#7fd8b2;display:inline-flex;gap:12px;align-items:center}
+.exec-eb::after{content:"";height:2px;width:46px;border-radius:2px;background:linear-gradient(90deg,#07a152,#7fd8b2,transparent)}
+.exec-h{font-family:"Source Serif 4","Noto Serif TC",Georgia,serif;font-weight:600;font-size:clamp(19px,2vw,24px);line-height:1.4;color:#fff;margin:0}
+.exec p:not(.exec-h){font-size:15px;line-height:1.7;color:#d6e2ea;margin:0}
+.exec b{color:#fff}
+.exec.ra .rw{opacity:.5;transition:opacity .25s,background-color .25s;border-radius:3px}.exec.ra .rw.done{opacity:1}.exec.ra .rw.on{opacity:1;color:#fff;background-color:rgba(7,161,82,.38)}
+
+/* detail panel */
+.det{border:1px solid var(--ink);border-radius:8px;background:var(--sf);overflow:hidden}
+.det-h{background:var(--ink);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.det-h h3{font-size:16px}
+.det-h .s{font-family:var(--mono);font-size:12px;color:#b2c1cb}
+.det-h .eb{color:#8fb0c0}
+.seg{display:inline-flex;border:1px solid #3a4d5a;border-radius:5px;overflow:hidden}
+.seg button{padding:4px 10px;font-size:12.5px;color:#cfdbe2;background:none;border:0}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.x{font-size:12.5px;color:#cfdbe2;padding:4px 10px;border:1px solid #3a4d5a;border-radius:5px;background:none}
+.x:hover{color:#fff;border-color:#fff}
+.det-b{max-height:560px;overflow:auto}
+table.fd{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
+table.fd th{position:sticky;top:0;background:var(--sf2);text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:8px 10px;border-bottom:1px solid var(--line);z-index:1;white-space:nowrap}
+table.fd td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.ref{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink2)}
+.st{font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.st.o{color:#a33a1c;background:var(--openbg)}.st.c{color:var(--closed);background:var(--closedbg)}.st.od{color:#fff;background:var(--maj)}
+.srcb{font:600 10.5px var(--mono);border-radius:3px;padding:1px 6px;color:#fff;white-space:nowrap}
+.empty{border:1px dashed #b9c6ce;border-radius:8px;padding:16px;color:var(--mut);font-size:13.5px;text-align:center}
+
+/* filter bar */
+.fbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.fbar .fl{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fbar .fg{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fbar input[type=date],.fbar select{padding:6px 9px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-family:var(--body)}
+.chip{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font:600 12px var(--body);background:var(--sf);color:var(--ink2)}
+.chip:hover{border-color:var(--ink2)}
+.chip.on{border-color:var(--acc);background:var(--accs);color:var(--ink)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.note{font-size:12px;color:var(--mut)}
+.note b{color:var(--ink2)}
+.chartbox{position:relative;height:var(--h,260px)}
+.donut-s{cursor:pointer;transition:opacity .15s}
+svg:hover .donut-s{opacity:.55}svg .donut-s:hover{opacity:1}
+
+/* ===== existing components restyled ===== */
 .grid{display:grid;gap:14px}.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .grid-3{grid-template-columns:repeat(3,1fr)}.grid-2{grid-template-columns:1fr 1fr}
 .grid-6{grid-template-columns:repeat(6,1fr)}.grid-5{grid-template-columns:repeat(5,1fr)}
-.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
-.card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
-.card-head h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.card{background:var(--sf);border-radius:8px;border:1px solid var(--line);overflow:hidden}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card-head h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
 .card-body{padding:10px 16px;max-height:320px;overflow:auto}
-.stat-card{display:flex;align-items:center;gap:14px;padding:16px 18px}
-.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
-.stat-label{font-size:10px;color:var(--textMut);font-weight:600;letter-spacing:.5px;margin-bottom:2px;text-transform:uppercase}
-.stat-value{font-size:20px;font-weight:800;font-family:var(--mono)}
-.stat-sub{font-size:10px;color:var(--textSec);margin-top:1px}
-
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:6px;border:none;font-weight:600;border-radius:8px;font-size:13px;padding:8px 16px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:4px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;font-weight:600;border-radius:6px;font-size:13px;padding:8px 16px;transition:background .15s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
 .btn-sm{font-size:12px;padding:5px 10px}
-.btn-pri{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}
-.btn-def{background:var(--border);color:var(--text)}
-.btn-ghost{background:transparent;color:var(--textSec)}
+.btn-pri{background:var(--acc);color:#fff}
+.btn-def{background:var(--sf);color:var(--ink);border-color:var(--line)}
+.btn-def:hover{background:var(--sf2)}
+.btn-ghost{background:transparent;color:var(--ink2);border:0}
 .btn-danger{background:var(--redBg);color:var(--red)}
 .btn-success{background:var(--greenBg);color:var(--green)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-
-/* INPUTS */
-.inp,.sel,.txa{width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:var(--font);outline:none}
+.inp,.sel,.txa{width:100%;padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:13px;font-family:var(--body);outline:none}
 .txa{min-height:70px;resize:vertical}
 .field{margin-bottom:12px}
-.field label{display:block;margin-bottom:5px;font-size:11px;font-weight:600;color:var(--textSec);letter-spacing:.5px}
-
-/* MODAL */
-.modal-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);backdrop-filter:blur(6px)}
+.field label{display:block;margin-bottom:5px;font-size:11.5px;font-weight:600;color:var(--ink2);letter-spacing:.03em}
+.modal-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(14,28,38,.55);backdrop-filter:blur(5px)}
 .modal-overlay.show{display:flex}
-.modal{background:var(--card);border-radius:16px;border:1px solid var(--border);width:92%;max-width:540px;max-height:88vh;overflow:auto;box-shadow:var(--shadow);animation:fi .25s ease}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border)}
+.modal{background:var(--sf);border-radius:10px;border:1px solid var(--line);width:92%;max-width:540px;max-height:88vh;overflow:auto;box-shadow:0 18px 40px rgba(8,30,44,.3);animation:fi .25s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;background:var(--ink);color:#fff}
 .modal-head h3{font-size:15px;font-weight:700}
+.modal-head .btn-ghost{color:#cfdbe2}
 .modal-body{padding:20px}
-
-/* TABLE */
-.tbl{width:100%;border-collapse:collapse;font-size:12px}
-.tbl th{padding:10px 12px;text-align:left;color:var(--textMut);font-weight:600;font-size:10px;white-space:nowrap;border-bottom:2px solid var(--border)}
-.tbl td{padding:8px 12px;border-bottom:1px solid rgba(30,39,56,.3)}
-.tbl tr:hover{background:rgba(17,24,39,.025)}
-
-/* RICH EDITOR */
-.rich-editor{border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.rich-toolbar{display:flex;gap:2px;padding:4px 8px;background:var(--bg);border-bottom:1px solid var(--border)}
-.rich-toolbar button{background:none;border:none;color:var(--textSec);padding:2px 6px;border-radius:4px;font-size:13px}
-.rich-content{padding:9px 12px;min-height:60px;color:var(--text);font-size:13px;outline:none;background:var(--bg)}
-
-/* FILTER BAR */
-.filter-bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 20px;margin-bottom:20px}
-.filter-bar label{font-size:11px;color:var(--textSec)}
-.filter-bar input[type=date]{width:150px;padding:6px 10px;font-size:12px}
-.pill-btn{padding:6px 16px;border-radius:20px;border:none;font-size:12px;font-weight:600;font-family:var(--font)}
-
-/* SCHEDULE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--sf2);padding:8px 12px;text-align:left;color:var(--ink2);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--line);z-index:1}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl tr:hover td{background:#f7fafb}
+.rich-editor{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.rich-toolbar{display:flex;gap:2px;padding:4px 8px;background:var(--sf2);border-bottom:1px solid var(--line)}
+.rich-toolbar button{background:none;border:none;color:var(--ink2);padding:2px 6px;border-radius:4px;font-size:13px}
+.rich-content{padding:9px 12px;min-height:60px;color:var(--ink);font-size:13px;outline:none;background:#fff}
+.filter-bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 20px}
+.pill-btn{padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;font-family:var(--body)}
 .sched-table{border-collapse:collapse;font-size:11px;min-width:800px}
-.sched-table th{padding:5px 3px;text-align:center;font-size:9px;font-weight:600;color:var(--textMut)}
+.sched-table th{padding:5px 3px;text-align:center;font-size:9px;font-weight:600;color:var(--mut)}
 .sched-table td{padding:1px;text-align:center}
 .sched-cell{width:24px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:8px;font-weight:700;color:white}
 .sched-select{width:24px;height:20px;border:none;border-radius:3px;font-size:8px;font-weight:700;color:white;cursor:pointer;text-align:center;padding:0}
-.sched-name{padding:5px 10px!important;font-weight:600;font-size:11px;text-align:left!important;position:sticky;left:0;background:var(--card);z-index:1}
-.sched-name-head{min-width:75px;text-align:left!important;position:sticky;left:0;background:var(--card);z-index:2}
-
-/* TOAST */
-.toast{position:fixed;bottom:22px;right:22px;z-index:99999;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:var(--shadow);animation:fi .25s ease;display:none}
+.sched-name{padding:5px 10px!important;font-weight:600;font-size:11px;text-align:left!important;position:sticky;left:0;background:var(--sf);z-index:1}
+.sched-name-head{min-width:75px;text-align:left!important;position:sticky;left:0;background:var(--sf);z-index:2}
+.toast{position:fixed;bottom:22px;right:22px;z-index:99999;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:fi .25s ease;display:none}
 .toast.show{display:block}
-.toast.success{background:#e7f6ef;color:#0f7a55;border:1px solid rgba(5,150,105,.3)}
-.toast.error{background:#fdeaea;color:#b42318;border:1px solid rgba(220,38,38,.3)}
-
-/* GAUGE */
-.gauge-wrap{text-align:center}
-.gauge-label{font-size:12px;font-weight:700;margin-top:4px}
-
-/* LOADING */
-.loading-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:16px}
-.loading-bar .fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--green));animation:loadAni 1.5s ease infinite;width:40%;border-radius:2px}
+.toast.success{background:var(--closedbg);color:var(--closed);border:1px solid rgba(27,122,85,.3)}
+.toast.error{background:var(--openbg);color:#a33a1c;border:1px solid rgba(179,38,30,.3)}
+.loading-bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.loading-bar .fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--nmdc));animation:loadAni 1.5s ease infinite;width:40%;border-radius:2px}
 @keyframes loadAni{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
-
-/* Responsive */
+.tipbox{position:fixed;z-index:50;pointer-events:none;background:#0e1c26;color:#e9f0f4;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.4;display:none;max-width:320px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+footer.ft{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:1200px){.grid-6{grid-template-columns:repeat(3,1fr)}.grid-5{grid-template-columns:repeat(3,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
-@media(max-width:768px){.sidebar{position:fixed;z-index:200}.sidebar.collapsed{width:0;border:none}.main{padding:14px}.grid-2,.grid-3{grid-template-columns:1fr}.grid-6,.grid-5{grid-template-columns:repeat(2,1fr)}.header{flex-direction:column;align-items:flex-start;gap:8px}}
-/* ===== KPI FORMS (white A4 document look + print isolation) ===== */
-.kpi-cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:22px}
-.kpi-doc{background:#fff;color:#000;border-radius:6px;padding:16px 18px;font-family:"Segoe UI",Arial,Helvetica,sans-serif;font-size:13px;max-width:900px;margin:0 auto;box-shadow:0 0 0 1px var(--border)}
+@media(max-width:768px){.grid-2,.grid-3{grid-template-columns:1fr}.grid-6,.grid-5{grid-template-columns:repeat(2,1fr)}.br{grid-template-columns:minmax(0,1fr) 92px}.br .bl{grid-column:1/-1}.mini .br{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.mini .br .bl{grid-column:auto}.band-r{justify-items:start}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== KPI forms (white A4 document look + print isolation) — unchanged ===== */
+.kpi-cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpi-doc{background:#fff;color:#000;border-radius:6px;padding:16px 18px;font-family:"Segoe UI",Arial,Helvetica,sans-serif;font-size:13px;max-width:900px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
 .kpi-doc h2{font-size:17px;text-align:center;margin:0 0 4px}
 .kpi-doc .kpi-head{position:relative;min-height:46px;margin-bottom:6px}
 .kpi-doc .kpi-head .kpi-logo{position:absolute;left:0;top:0;height:40px;width:auto}
@@ -157,57 +348,60 @@ a{color:var(--amber);text-decoration:none}
 .kpi-tbl textarea.f{width:100%;border:none;background:transparent;font:inherit;resize:vertical;min-height:28px;padding:2px;color:#000}
 .kpi-tbl textarea.f:focus{outline:none;background:#eef6ff}
 .kpi-tbl input[type=checkbox]{width:15px;height:15px;cursor:pointer}
-.kpi-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.kpi-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media print{
   body{background:#fff !important}
-  .sidebar,.header,#adminBadge,.toast,.modal-overlay,.kpi-noprint,.loading-bar{display:none !important}
-  .main{padding:0 !important;max-width:none !important}
-  .page:not(#page-kpiforms){display:none !important}
-  #page-kpiforms{display:block !important}
+  .band,.toast,.modal-overlay,.kpi-noprint,.loading-bar,.tipbox,footer.ft{display:none !important}
+  .wrap{padding:0 !important;max-width:none !important}
+  .page:not(#pg-kpiforms){display:none !important}
+  #pg-kpiforms{display:block !important}
+  .vhwrap{display:none !important}
   .kpi-doc{box-shadow:none;max-width:none;padding:0;border-radius:0}
   .kpi-tbl td,.kpi-tbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4 portrait;margin:6mm}
 }
+.pgc{display:grid;gap:20px;min-width:0}
+.vhwrap:empty{display:none}
+.page.enter .pgc>*{animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both}
+.page.enter .pgc>*:nth-child(2){animation-delay:.07s}.page.enter .pgc>*:nth-child(3){animation-delay:.14s}.page.enter .pgc>*:nth-child(4){animation-delay:.21s}.page.enter .pgc>*:nth-child(n+5){animation-delay:.28s}
+.band{--green:#5fd39a;--red:#ff8a80;--amber:#ffc266;--textMut:#9fb6c3}
+.k.mag::after{top:22px;right:10px}
+.ringc.mag::after{top:16px;right:8px}
+.tile.mag::after{top:20px;right:10px}
+.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 </style>
 </head>
 <body>
 
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-icon">🛡️</div>
-    <div class="logo-text">
-      <div style="font-size:13px;font-weight:800;color:var(--amber)">Safety</div>
-      <div style="font-size:10px;color:var(--textMut)">E-System</div>
+<header class="band band-scene"><svg class="scene" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1c26"></stop><stop offset=".62" stop-color="#143444"></stop><stop offset=".8" stop-color="#3a4a48"></stop><stop offset="1" stop-color="#6b4a32"></stop></linearGradient><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18394a"></stop><stop offset="1" stop-color="#0a1720"></stop></linearGradient></defs><rect width="1600" height="208" fill="url(#skyG)"></rect><rect y="208" width="1600" height="52" fill="url(#seaG)"></rect><g opacity=".75"><rect x="0" y="202" width="330" height="8" fill="#24546a"></rect><path d="M105.0,202L130.0,62M195.0,202L170.0,62M135.0,202L143.33333333333334,62M165.0,202L156.66666666666666,62" stroke="#3a7d97" stroke-width="3.0" fill="none"></path><path d="M105.0,202.0L195.0,202.0M105.0,202.0L190.0,174.0M195.0,202.0L110.0,174.0" stroke="#3a7d97" stroke-width="2" fill="none"></path><path d="M110.0,174.0L190.0,174.0M110.0,174.0L185.0,146.0M190.0,174.0L115.0,146.0" stroke="#3a7d97" stroke-width="2" fill="none"></path><path d="M115.0,146.0L185.0,146.0M115.0,146.0L180.0,118.0M185.0,146.0L120.0,118.0" stroke="#3a7d97" stroke-width="2" fill="none"></path><path d="M120.0,118.0L180.0,118.0M120.0,118.0L175.0,90.0M180.0,118.0L125.0,90.0" stroke="#3a7d97" stroke-width="2" fill="none"></path><path d="M125.0,90.0L175.0,90.0M125.0,90.0L170.0,62.0M175.0,90.0L130.0,62.0" stroke="#3a7d97" stroke-width="2" fill="none"></path><path d="M30,202V40H300V202M30,48H300" stroke="#33718b" stroke-width="5" fill="none"></path><rect x="120" y="36" width="34" height="14" fill="#33718b"></rect><path d="M137,50V70" stroke="#33718b" stroke-width="1.5"></path><path d="M280,202L292,178L250,20M292,178L262,22" stroke="#33718b" stroke-width="3" fill="none"></path><path d="M250,20V70" stroke="#33718b" stroke-width="1.2"></path><rect x="272" y="174" width="34" height="22" fill="#33718b"></rect><circle class="tw" style="--t:0.00s" cx="30" cy="42" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.37s" cx="300" cy="42" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.74s" cx="150" cy="62" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.11s" cx="250" cy="22" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.48s" cx="110" cy="140" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.85s" cx="190" cy="140" r="1.6" fill="#ffd27a"></circle></g><g opacity=".55"><path d="M470,208Q520,194 600,194H760Q820,194 860,208Z" fill="#24546a"></path><rect x="540" y="166" width="22" height="28" rx="3" fill="#33718b"></rect><rect x="570" y="166" width="22" height="28" rx="3" fill="#33718b"></rect><rect x="700" y="172" width="26" height="22" rx="3" fill="#33718b"></rect><rect x="735" y="172" width="26" height="22" rx="3" fill="#33718b"></rect><rect x="615" y="124" width="7" height="70" fill="#33718b"></rect><rect x="632" y="102" width="7" height="92" fill="#33718b"></rect><rect x="648" y="134" width="7" height="60" fill="#33718b"></rect><rect x="672" y="114" width="7" height="80" fill="#33718b"></rect><path d="M800,194V88" stroke="#33718b" stroke-width="3"></path><path class="flame" d="M800,87c-5,-7 -3,-15 0,-22c3,7 5,15 0,22z" fill="#ff9a3c"></path><circle class="tw" style="--t:0.00s" cx="632" cy="102" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.37s" cx="615" cy="124" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.74s" cx="672" cy="114" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.11s" cx="560" cy="164" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.48s" cx="720" cy="170" r="1.6" fill="#ffd27a"></circle></g><g class="sail"><g opacity=".85"><path d="M900,198H1130L1122,210H906Z" fill="#24546a"></path><g transform="translate(920,198) rotate(-90)"><path d="M0.0,0L10.0,200M44.0,0L34.0,200M14.666666666666668,0L18.0,200M29.333333333333332,0L26.0,200" stroke="#3f86a0" stroke-width="2.7" fill="none"></path><path d="M0.0,0.0L44.0,0.0M0.0,0.0L42.3,33.3M44.0,0.0L1.7,33.3" stroke="#3f86a0" stroke-width="1.8" fill="none"></path><path d="M1.7,33.3L42.3,33.3M1.7,33.3L40.7,66.7M42.3,33.3L3.3,66.7" stroke="#3f86a0" stroke-width="1.8" fill="none"></path><path d="M3.3,66.7L40.7,66.7M3.3,66.7L39.0,100.0M40.7,66.7L5.0,100.0" stroke="#3f86a0" stroke-width="1.8" fill="none"></path><path d="M5.0,100.0L39.0,100.0M5.0,100.0L37.3,133.3M39.0,100.0L6.7,133.3" stroke="#3f86a0" stroke-width="1.8" fill="none"></path><path d="M6.7,133.3L37.3,133.3M6.7,133.3L35.7,166.7M37.3,133.3L8.3,166.7" stroke="#3f86a0" stroke-width="1.8" fill="none"></path><path d="M8.3,166.7L35.7,166.7M8.3,166.7L34.0,200.0M35.7,166.7L10.0,200.0" stroke="#3f86a0" stroke-width="1.8" fill="none"></path></g><path d="M750,202H810L804,210H754Z" fill="#24546a"></path><rect x="762" y="190" width="24" height="12" fill="#24546a"></rect><rect x="768" y="180" width="5" height="10" fill="#24546a"></rect><path d="M808,202Q855,210 900,202" stroke="#2b5a6e" stroke-width="1" fill="none"></path><circle class="tw" style="--t:0.00s" cx="774" cy="194" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.37s" cx="1126" cy="196" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.74s" cx="904" cy="196" r="1.6" fill="#ffd27a"></circle></g></g><g opacity=".9"><path d="M1175.0,212L1195.0,128M1285.0,212L1265.0,128M1211.6666666666667,212L1218.3333333333333,128M1248.3333333333333,212L1241.6666666666667,128" stroke="#33718b" stroke-width="3.5999999999999996" fill="none"></path><path d="M1175.0,212.0L1285.0,212.0M1175.0,212.0L1278.3,184.0M1285.0,212.0L1181.7,184.0" stroke="#33718b" stroke-width="2.4" fill="none"></path><path d="M1181.7,184.0L1278.3,184.0M1181.7,184.0L1271.7,156.0M1278.3,184.0L1188.3,156.0" stroke="#33718b" stroke-width="2.4" fill="none"></path><path d="M1188.3,156.0L1271.7,156.0M1188.3,156.0L1265.0,128.0M1271.7,156.0L1195.0,128.0" stroke="#33718b" stroke-width="2.4" fill="none"></path><rect x="1170" y="108" width="120" height="20" fill="#24546a"></rect><rect x="1180" y="86" width="90" height="22" fill="#24546a"></rect><rect x="1190" y="70" width="40" height="16" fill="#24546a"></rect><path d="M1270,86L1310,48" stroke="#24546a" stroke-width="3"></path><path d="M1170,90h-24v-4h24z" fill="#24546a"></path><path d="M1290,100L1340,58" stroke="#24546a" stroke-width="4"></path><path class="flame" d="M1341,57c-6,-8 -3,-18 1,-26c4,8 6,18 -1,26z" fill="#ff8a2a"></path><circle class="tw" style="--t:0.00s" cx="1180" cy="118" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.37s" cx="1210" cy="118" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.74s" cx="1240" cy="118" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.11s" cx="1270" cy="118" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.48s" cx="1200" cy="96" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.85s" cx="1230" cy="96" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:2.22s" cx="1260" cy="96" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:2.59s" cx="1310" cy="48" r="1.6" fill="#ffd27a"></circle></g><g opacity=".8"><path d="M1380,194H1580L1570,210H1392Z" fill="#24546a"></path><rect x="1530" y="170" width="38" height="24" fill="#24546a"></rect><rect x="1538" y="160" width="20" height="10" fill="#24546a"></rect><path d="M1400,194L1450,138M1450,138L1500,194" stroke="#24546a" stroke-width="2.5"></path><path d="M1570,202Q1615,214 1640,248" stroke="#33718b" stroke-width="4" fill="none"></path><path class="pipe" d="M1400,188H1570Q1612,208 1642,254" stroke="#5aa0b8" stroke-width="2" fill="none" stroke-dasharray="6 5"></path><circle class="tw" style="--t:0.00s" cx="1450" cy="138" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.37s" cx="1546" cy="178" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:0.74s" cx="1556" cy="178" r="1.6" fill="#ffd27a"></circle><circle class="tw" style="--t:1.11s" cx="1576" cy="196" r="1.6" fill="#ffd27a"></circle></g><g class="waves" stroke="#2b5568" stroke-width="1" fill="none" opacity=".6"><path d="M-40,222q20,-4 40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0"></path><path d="M-20,238q20,-4 40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0t40,0"></path></g></svg><div class="scene-veil"></div>
+  <div class="band-in">
+    <div class="band-top">
+      <div>
+        <div class="eb hdr-eb">SAFETY E-SYSTEM</div>
+        <h1>通霄電廠第二期 HSE 績效系統</h1>
+        <div class="sub">Tongxiao Power Plant Phase II · Submarine Gas Pipeline EPC — NMDC Energy</div>
+        <div class="meta"><span id="todayDate"></span><span id="sheetStatus"></span></div>
+      </div>
+      <div class="band-r">
+        <img class="logo" src="data:image/png;base64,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" alt="NMDC Energy" width="299" height="91">
+        <div class="hbtns"><span class="admin-badge" id="adminBadge" style="display:none">ADMIN</span><button type="button" class="hbtn" onclick="refreshData()" title="重新整理資料">🔄 重新整理</button><button type="button" class="hbtn" id="adminBtn" onclick="toggleAdmin()">🔒 管理員登入</button></div>
+      </div>
     </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="系統分頁"></nav>
   </div>
-  <nav id="navContainer"></nav>
-  <div class="sidebar-footer">
-    <button class="admin-btn off" id="adminBtn" onclick="toggleAdmin()">🔒 <span class="admin-label">管理員登入</span></button>
-    <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
-  </div>
-</aside>
-
-<div class="main">
-  <header class="header">
-    <div>
-      <h1 id="pageTitle">首頁 Home</h1>
-      <p class="header-sub">NMDC Energy — Tongxiao Power Plant Phase II · <span id="todayDate"></span> <span style="color:var(--green);font-weight:700;margin-left:6px">v2026.07.13-承包商NMDC</span> <span id="sheetStatus" style="margin-left:8px"></span></p>
-    </div>
-    <div id="adminBadge" style="display:none"><span class="badge" style="color:var(--green);background:var(--greenBg)">ADMIN</span></div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="btn btn-def btn-sm" onclick="refreshData()" title="重新整理資料">🔄 重新整理</button>
-    </div>
-  </header>
-
-  <div class="page" id="page-home"></div>
-  <div class="page" id="page-dashboard" hidden></div>
-  <div class="page" id="page-deficiency" hidden></div>
-  <div class="page" id="page-tools" hidden></div>
-  <div class="page" id="page-tracking" hidden></div>
-  <div class="page" id="page-schedule" hidden></div>
-  <div class="page" id="page-kpiforms" hidden></div>
-</div>
-
+</header>
+<main class="wrap" id="main">
+  <section class="page" id="pg-home" hidden><div class="vhwrap" id="vh-home"></div><div class="pgc" id="page-home"></div></section>
+  <section class="page" id="pg-insights" hidden><div class="vhwrap" id="vh-insights"></div><div class="pgc" id="page-insights"></div></section>
+  <section class="page" id="pg-dashboard" hidden><div class="vhwrap" id="vh-dashboard"></div><div class="pgc" id="page-dashboard"></div></section>
+  <section class="page" id="pg-contractors" hidden><div class="vhwrap" id="vh-contractors"></div><div class="pgc" id="page-contractors"></div></section>
+  <section class="page" id="pg-deficiency" hidden><div class="vhwrap" id="vh-deficiency"></div><div class="pgc" id="page-deficiency"></div></section>
+  <section class="page" id="pg-tracking" hidden><div class="vhwrap" id="vh-tracking"></div><div class="pgc" id="page-tracking"></div></section>
+  <section class="page" id="pg-schedule" hidden><div class="vhwrap" id="vh-schedule"></div><div class="pgc" id="page-schedule"></div></section>
+  <section class="page" id="pg-kpiforms" hidden><div class="vhwrap" id="vh-kpiforms"></div><div class="pgc" id="page-kpiforms"></div></section>
+  <section class="page" id="pg-tools" hidden><div class="vhwrap" id="vh-tools"></div><div class="pgc" id="page-tools"></div></section>
+</main>
 <div class="modal-overlay" id="loginModal">
   <div class="modal" style="max-width:360px" onclick="event.stopPropagation()">
     <div class="modal-head"><h3>🔐 管理員登入</h3><button class="btn-ghost" onclick="closeModal('loginModal')">✕</button></div>
@@ -247,7 +441,7 @@ let TEAM = ["Sam","Daniel","Yong","Jin","Ben","Elson","Jeffrey","Vic","Noah","Je
 const CONTRACTORS = ["海義 HiE","美綺 Magitech","高虎 GAC","兆濰/茂富","天力 Tianli"];
 const LOCATIONS = ["台中 Taichung","通霄 Tongxiao","天力 Tianli","離岸 Offshore"];
 const DEF_CATS = ["高處作業","吊掛作業","電氣安全","侷限空間","開挖作業","火災爆炸","機具安全","個人防護","環境整潔","交通管理","工作許可","施工架","其他"];
-const PAL = ["#f59e0b","#3b82f6","#10b981","#ef4444","#8b5cf6","#ec4899","#06b6d4","#84cc16","#f97316","#64748b"];
+const PAL = ["#0a6a82","#e08a00","#2a6fdb","#a8201a","#7c5cc4","#1b7a55","#5fc3dc","#c25e00","#4a5d6b","#d4502b","#07a152","#9a4f00"];
 const SEV_KW = {critical:["死亡","墜落","倒塌","爆炸","觸電","collapse","electrocution"],major:["夾傷","截斷","骨折","缺少護欄","未繫安全帶","重大","嚴重"],minor:["未戴","未穿","標示","整潔","PPE","反光背心","安全帽"]};
 const SEV_LABEL = {critical:"🔴 嚴重",major:"🟠 重大",minor:"🟡 輕微"};
 const SEV_COLOR = {critical:"var(--red)",major:"#f97316",minor:"var(--amber)"};
@@ -829,14 +1023,6 @@ function getDateRange() {
   return { start: '2025-04-01', end: new Date().toISOString().slice(0,10) };
 }
 
-const NAV = [
-  {id:"home",label:"首頁 Home",icon:"🏠"},{id:"dashboard",label:"儀表板 Dashboard",icon:"📊"},
-  {id:"deficiency",label:"缺失管理 Deficiency",icon:"⚠️"},
-  {id:"tools",label:"工具 Tools",icon:"🔧"},{id:"tracking",label:"追蹤事項 Tracking",icon:"📋"},
-  {id:"schedule",label:"班表 Schedule",icon:"📅"},
-  {id:"kpiforms",label:"KPI 表單 Forms",icon:"📝"}
-];
-
 function autoSeverity(desc,cat){
   const s=(desc+" "+cat).toLowerCase();
   if(SEV_KW.critical.some(k=>s.includes(k)))return"critical";
@@ -857,104 +1043,6 @@ function showGenModal(title,html,w){const m=document.getElementById('genModalBox
 function today(){return new Date().toISOString().slice(0,10)}
 function isOverdue(d){return d.status!=='closed'&&new Date(d.dueDate)<new Date()}
 function optionsHtml(arr,blank){return (blank?'<option value="">--選擇--</option>':'')+arr.map(a=>`<option value="${a}">${a}</option>`).join('')}
-
-function buildNav(){ document.getElementById('navContainer').innerHTML=NAV.map(n=> `<button class="nav-btn${n.id===currentPage?' active':''}" onclick="goPage('${n.id}')">${n.icon} <span class="nav-label">${n.label}</span></button>` ).join(''); }
-function goPage(id){ currentPage=id; NAV.forEach(n=>{const el=document.getElementById('page-'+n.id);if(el)el.hidden=n.id!==id}); document.getElementById('pageTitle').textContent=NAV.find(n=>n.id===id)?.label||''; buildNav(); renderPage(id); }
-function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed')}
-function toggleAdmin(){ if(isAdmin){isAdmin=false;updateAdminUI();toast('已登出');renderPage(currentPage);return} openModal('loginModal'); }
-function doLogin(){ const u=document.getElementById('loginUser').value,p=document.getElementById('loginPass').value; if(u==='123'&&p==='123'){isAdmin=true;closeModal('loginModal');updateAdminUI();toast('管理員模式已啟用 ✓');renderPage(currentPage)} else{const e=document.getElementById('loginErr');e.textContent='帳號或密碼錯誤';e.style.display='block'} }
-function updateAdminUI(){ const btn=document.getElementById('adminBtn'); btn.className='admin-btn '+(isAdmin?'on':'off'); btn.innerHTML=isAdmin?'🔓 <span class="admin-label">管理員 ON</span>':'🔒 <span class="admin-label">管理員登入</span>'; document.getElementById('adminBadge').style.display=isAdmin?'block':'none'; }
-
-function renderPage(id){
-  switch(id){
-    case'home':renderHome();break;case'dashboard':renderDashboard();break;
-    case'deficiency':renderDeficiency();break;
-    case'tools':renderTools();break;case'tracking':renderTracking();break;
-    case'schedule':renderSchedule();break;
-    case'kpiforms':renderKpiForms();break;
-  }
-}
-
-function renderHome(){
-  const range = getDateRange();
-  const kpi = calcKPI(range.start, range.end, 'All', 'All', 'All', 'All');
-  const s = kpi.summary;
-  const liveOpenSOC = sheetLoaded ? gsheetData.allData.filter(d => d.source === 'SOC' && d.type !== '優點' && !d.solved).length : 0;
-  const liveOpenTPC = sheetLoaded ? gsheetData.allData.filter(d => d.source === 'TPC NCR' && d.type !== '優點' && !d.solved).length : 0;
-  const liveOpenGov = sheetLoaded ? gsheetData.allData.filter(d => d.source === 'Gov' && d.type !== '優點' && !d.solved).length : 0;
-  const openDefs = liveOpenSOC + liveOpenTPC + liveOpenGov;
-  const pendingTrk=state.trk.filter(t=>t.status!=='done').length;
-  const el=document.getElementById('page-home');
-  el.innerHTML=`
-    ${!sheetLoaded && !sheetLoadError ? '<div class="loading-bar"><div class="fill"></div></div><p style="font-size:11px;color:var(--textMut);margin-bottom:14px;text-align:center">正在從 Google Sheet 載入資料...</p>' : ''}
-    <div class="grid grid-4" style="margin-bottom:22px">
-      ${statCard('⚠️','待處理缺失',openDefs,`SOC:${liveOpenSOC} TPC:${liveOpenTPC} Gov:${liveOpenGov}`,'var(--red)')}
-      ${statCard('📋','追蹤事項',pendingTrk,'','var(--amber)')}
-      ${statCard('👥','累計人次',s.totalPeople ? s.totalPeople.toLocaleString() : '—','','var(--blue)')}
-      ${statCard('✅','安全工時',s.totalHours ? s.totalHours.toLocaleString() : '—','','var(--green)')}
-    </div>
-    <div class="grid grid-4" style="margin-bottom:22px">
-      ${gaugeCard('NCR結案率',kpi.ncrClosure,100,kpi.ncrClosure>=95?'var(--green)':kpi.ncrClosure>=80?'var(--amber)':'var(--red)')}
-      ${gaugeCard('PTW合規率',kpi.ptwCompliance,100,kpi.ptwCompliance>=95?'var(--green)':kpi.ptwCompliance>=80?'var(--amber)':'var(--red)')}
-      ${gaugeCard('TBM執行率',kpi.tbmRate,100,kpi.tbmRate>=98?'var(--green)':kpi.tbmRate>=90?'var(--amber)':'var(--red)')}
-      ${gaugeCard('TRIR',s.trir,2,'var(--green)')}
-    </div>
-    <div class="grid grid-2">
-      <div class="card">
-        <div class="card-head"><h3>🔔 公告欄 Announcements</h3>${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addAnnouncement()">+ 新增</button>':''}</div>
-        <div class="card-body" style="max-height:240px;overflow-y:auto">${state.ann.map(a=>`
-          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              ${badge(a.priority==='high'?'🔴 重要':'🟡 一般',a.priority==='high'?'var(--red)':'var(--amber)')}
-              <div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;color:var(--textMut)">${a.date}</span>${isAdmin?`<button class="btn-ghost btn-sm" onclick="delAnn(${a.id})">🗑</button>`:''}</div>
-            </div>
-            <div style="font-size:12px;line-height:1.6;color:var(--textSec)">${a.content}</div>
-          </div>`).join('')}</div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>📋 追蹤事項 Tracking</h3><div style="display:flex;gap:6px">${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addTracking()">+ 新增</button>':''}<button class="btn btn-ghost btn-sm" onclick="goPage('tracking')">全部→</button></div></div>
-        <div class="card-body" style="max-height:240px;overflow-y:auto">${state.trk.map(t=>`
-          <div style="padding:8px 0;border-bottom:1px solid rgba(30,39,56,.1);display:flex;justify-content:space-between;align-items:center">
-            <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.item}</div><div style="font-size:10px;color:var(--textMut)">${t.deadline||''}</div></div>
-            ${badge(t.status==='done'?'✅':t.status==='in-progress'?'🔄':'⏳',t.status==='done'?'var(--green)':t.status==='in-progress'?'var(--blue)':'var(--amber)')}
-          </div>`).join('')}</div>
-      </div>
-    </div>
-    ${sheetLoaded && kpi.monthlyManpower.length > 0 ? `
-    <div class="card" style="margin-top:22px">
-      <div class="card-head"><h3>👷 台中/通霄 月出工人次</h3></div>
-      <div style="padding:14px 16px;overflow-x:auto"><table class="tbl">
-        <thead><tr><th>月份</th>${kpi.monthlyManpower.map(m=>`<th style="text-align:center">${m.month.substring(5)}</th>`).join('')}</tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:var(--amber)">🏗 台中</td>${kpi.monthlyManpower.map(m=>`<td style="text-align:center;font-family:var(--mono)">${m.taichung.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td style="font-weight:600;color:var(--green)">🌊 通霄</td>${kpi.monthlyManpower.map(m=>`<td style="text-align:center;font-family:var(--mono)">${m.tongxiao.toLocaleString()}</td>`).join('')}</tr>
-        </tbody>
-      </table></div>
-      <div style="padding:0 16px 16px;height:200px"><canvas id="locMpChart"></canvas></div>
-    </div>` : ''}`;
-  if(sheetLoaded && kpi.monthlyManpower.length > 0) {
-    setTimeout(()=>{
-      const lmc=document.getElementById('locMpChart');
-      if(lmc) new Chart(lmc,{type:'bar',data:{labels:kpi.monthlyManpower.map(m=>m.month),datasets:[
-        {label:'台中',data:kpi.monthlyManpower.map(m=>m.taichung),backgroundColor:'#f59e0b',borderRadius:4},
-        {label:'通霄',data:kpi.monthlyManpower.map(m=>m.tongxiao),backgroundColor:'#10b981',borderRadius:4}
-      ]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}},y:{stacked:true,ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}}},plugins:{legend:{labels:{color:'#5b6675',font:{size:10}}}}}});
-    },150);
-  }
-}
-
-function statCard(icon,label,value,sub,color){
-  return `<div class="card stat-card"><div class="stat-icon" style="background:${color}15;color:${color}">${icon}</div><div><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div></div>`;
-}
-function gaugeCard(label,value,max,color){
-  const pct=Math.min(value/max,1);const r=40;const c=2*Math.PI*r;const d=pct*c*.75;
-  return `<div class="card" style="padding:14px;text-align:center"><svg width="100" height="70" viewBox="0 0 100 70">
-    <circle cx="50" cy="55" r="${r}" fill="none" stroke="var(--border)" stroke-width="7" stroke-dasharray="${c*.75} ${c*.25}" stroke-linecap="round" transform="rotate(135 50 55)"/>
-    <circle cx="50" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="${d} ${c}" stroke-linecap="round" transform="rotate(135 50 55)"/>
-    <text x="50" y="48" text-anchor="middle" fill="var(--text)" style="font-size:16px;font-weight:700;font-family:var(--mono)">${max>10?value.toFixed(1):value.toFixed(2)}</text>
-    <text x="50" y="62" text-anchor="middle" fill="var(--textMut)" style="font-size:8px">${max>10?'%':''}</text>
-  </svg><div class="gauge-label">${label}</div></div>`;
-}
 
 let trendChart=null,catChart=null;
 let _lastCat={cats:[]}; let _catTopN='10';
@@ -999,241 +1087,6 @@ function downloadCatChartHi(){
     plugins:[frame,valLabels]});
   setTimeout(()=>{ try{ const a=document.createElement('a'); a.href=off.toDataURL('image/png'); a.download='危害種類統計_簡報_'+today()+'.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('已下載簡報圖 ✓'); }catch(e){ console.error(e); toast('下載失敗','error'); } chart.destroy(); off.remove(); },90);
 }
-let hazTrendChart=null; let hazSel=new Set(); let hazTotal=true; let _lastHaz={months:[],total:[],cats:[]};
-const SRC_ALL = ['SOC','TPC NCR','Gov','NMDC NCR'];
-let srcSel = new Set(SRC_ALL);
-function toggleSrc(s){ if(srcSel.has(s)) srcSel.delete(s); else srcSel.add(s); renderDashboard(); }
-function toggleHazTotal(){ hazTotal=!hazTotal; renderDashboard(); }
-function toggleHazCatIdx(i){ const n=_lastHaz.cats[i]&&_lastHaz.cats[i].name; if(!n) return; if(hazSel.has(n)) hazSel.delete(n); else hazSel.add(n); renderDashboard(); }
-function hazAll(){ hazTotal=false; hazSel=new Set(_lastHaz.cats.map(c=>c.name)); renderDashboard(); }
-function hazNone(){ hazSel=new Set(); hazTotal=true; renderDashboard(); }
-function renderDashboard(){
-  const range = getDateRange();
-  const startVal = document.getElementById('dashStart')?.value || range.start;
-  const endVal = document.getElementById('dashEnd')?.value || range.end;
-  const srcArr = srcSel.size ? Array.from(srcSel) : SRC_ALL.slice();
-  const subVal = document.getElementById('dashSub')?.value || 'All';
-  const locVal = document.getElementById('dashLoc')?.value || 'All';
-  const kpi = calcKPI(startVal, endVal, srcArr, subVal, locVal, 'All');
-  const s = kpi.summary;
-  _lastHaz = kpi.hazardTrend || {months:[],total:[],cats:[]};
-  _lastCat = { cats: kpi.socByCategory || [], sources: srcArr, start: startVal, end: endVal };
-  const el=document.getElementById('page-dashboard');
-  const todayStr = new Date().toISOString().slice(0,10);
-
-  let subOptions = '<option value="All">全部</option>';
-  let locOptions = '<option value="All">全部</option>';
-  if (sheetLoaded) {
-    const subs = new Set(), locs = new Set();
-    gsheetData.allData.forEach(d => { if(d.subcontractor) subs.add(d.subcontractor); if(d.location) locs.add(d.location); });
-    Array.from(subs).sort().forEach(x => subOptions += `<option value="${x}"${x===subVal?' selected':''}>${x}</option>`);
-    Array.from(locs).sort().forEach(l => locOptions += `<option value="${l}"${l===locVal?' selected':''}>${l}</option>`);
-  }
-
-  el.innerHTML=`
-    <div class="card filter-bar" style="margin-bottom:14px">
-      <span style="font-size:12px;font-weight:700;color:var(--amber)">📊 篩選條件</span>
-      <div style="display:flex;align-items:center;gap:8px"><label>起始</label><input type="date" class="inp" id="dashStart" value="${startVal}" style="width:150px;padding:6px 10px;font-size:12px" onchange="renderDashboard()"></div>
-      <div style="display:flex;align-items:center;gap:8px"><label>結束</label><input type="date" class="inp" id="dashEnd" value="${endVal}" style="width:150px;padding:6px 10px;font-size:12px" onchange="renderDashboard()"></div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><label>來源(可複選)</label>${SRC_ALL.map(sc=>{const on=srcSel.has(sc);const lbl=sc==='Gov'?'政府機關':sc;return `<button class="pill-btn" style="padding:5px 12px;font-size:11px;background:${on?'var(--amberBg)':'var(--card)'};color:${on?'var(--amber)':'var(--textSec)'};border:1px solid ${on?'var(--amber)':'var(--border)'}" onclick="toggleSrc('${sc}')">${lbl}</button>`;}).join('')}<button class="pill-btn" style="padding:5px 10px;font-size:11px;background:var(--card);color:var(--textSec);border:1px solid var(--border)" onclick="srcSel=new Set(SRC_ALL);renderDashboard()">全選</button></div>
-      <div style="display:flex;align-items:center;gap:8px"><label>承攬商</label><select class="sel" id="dashSub" style="width:150px;padding:6px 10px;font-size:12px" onchange="renderDashboard()">${subOptions}</select></div>
-      <div style="display:flex;align-items:center;gap:8px"><label>區域</label><select class="sel" id="dashLoc" style="width:130px;padding:6px 10px;font-size:12px" onchange="renderDashboard()">${locOptions}</select></div>
-      ${sheetLoaded ? badge('LIVE 🟢','var(--green)') : badge('離線','var(--textMut)')}
-    </div>
-    <div style="font-size:11px;color:var(--textMut);margin:0 0 16px">ℹ️ 「缺失統計／結案率」僅涵蓋 <b style="color:var(--textSec)">SOC · TPC NCR · 政府機關</b>；<b style="color:var(--amber)">危害種類統計</b>另含 NMDC NCR。NMDC Penalty 與 NMDC NCR 的件數／罰款仍獨立統計於下方專區。</div>
-    ${!sheetLoaded ? '<div style="padding:16px;background:var(--amberBg);border:1px solid var(--amber);border-radius:8px;margin-bottom:16px;font-size:12px;color:var(--amber)">⚠️ Google Sheet 尚未連線，顯示的為即時計算結果。若資料為零請確認 Sheet 已設定為公開。</div>' : ''}
-    <div class="grid grid-3" style="margin-bottom:22px">
-      ${[{l:"SOC 結案率",v:s.socClosure,t:[80,95]},{l:"TPC NCR 結案率",v:s.tpcClosure,t:[80,95]},{l:"NMDC NCR 結案率",v:s.nmdcNcrClosure,t:[80,95]}].map(g=>`
-        <div class="card" style="padding:20px;text-align:center">${gaugeCard(g.l,g.v,100,g.v>=g.t[1]?'var(--green)':g.v>=g.t[0]?'var(--amber)':'var(--red)').replace(/<\/?div[^>]*>/g,'')}
-        ${badge(g.v>=g.t[1]?'✅ 優秀':g.v>=g.t[0]?'⚠️ 注意':'🔴 需改善',g.v>=g.t[1]?'var(--green)':g.v>=g.t[0]?'var(--amber)':'var(--red)')}</div>`).join('')}
-    </div>
-    <div class="card" style="margin-bottom:22px;overflow:hidden">
-      <div style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--textSec)">📉 落後指標 Lagging Indicators (OSHA)</div>
-      <div class="grid grid-6" style="gap:0">
-        ${[
-          {l:"TRIR",v:s.trir.toFixed(2),c:'var(--blue)',sub:`Recordable: ${s.rec}`},
-          {l:"LTIR",v:s.ltir.toFixed(2),c:'var(--red)',sub:`LTI: ${s.lti}`},
-          {l:"MTC率",v:s.mtcRate.toFixed(2),c:'var(--green)',sub:`Medical: ${s.mtc||0}`},
-          {l:"嚴重率 Severity",v:s.severityRate.toFixed(2),c:'var(--amber)',sub:`Lost days: ${s.lost}`},
-          {l:"近失率 Near Miss",v:s.nearMissRate.toFixed(2),c:'var(--purple)',sub:`Near Miss: ${s.nm}`},
-          {l:"FAR",v:s.far.toFixed(2),c:'var(--cyan)',sub:`Fatalities: ${s.fat}`}
-        ].map((x,i)=>`
-          <div style="padding:20px 12px;text-align:center;border-right:${i<5?'1px solid var(--border)':'none'};border-top:3px solid ${x.c}">
-            <div style="font-size:12px;font-weight:700;margin-bottom:2px">${x.l}</div>
-            <div style="font-size:28px;font-weight:900;color:${x.c};font-family:var(--mono)">${x.v}</div>
-            <div style="font-size:10px;color:var(--textMut);margin-top:4px">${x.sub}</div>
-          </div>`).join('')}
-      </div>
-      <div style="display:flex;border-top:1px solid var(--border)">
-        <div style="flex:1;padding:12px 16px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--border)">
-          <span style="font-size:24px">👷</span>
-          <div><div style="font-size:10px;color:var(--textMut);font-weight:600">累計人次</div><div style="font-size:18px;font-weight:800;color:var(--blue);font-family:var(--mono)">${s.totalPeople ? s.totalPeople.toLocaleString() : '—'}</div></div>
-        </div>
-        <div style="flex:1;padding:12px 16px;display:flex;align-items:center;gap:10px">
-          <span style="font-size:24px">⏱️</span>
-          <div><div style="font-size:10px;color:var(--textMut);font-weight:600">累計工時</div><div style="font-size:18px;font-weight:800;color:var(--green);font-family:var(--mono)">${s.totalHours ? s.totalHours.toLocaleString() : '—'}</div></div>
-        </div>
-      </div>
-    </div>
-    <div style="font-size:11px;font-weight:700;color:var(--textSec);margin:0 0 8px">缺失統計 — SOC / TPC NCR / 政府機關</div>
-    <div class="grid grid-6" style="gap:0;margin-bottom:22px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden">
-      ${[{l:"SOC缺失",v:s.totalSOC,c:"var(--blue)"},{l:"TPC缺失",v:s.totalNCR,c:"var(--purple)"},{l:"政府機關",v:s.totalGov||0,c:"var(--cyan)"},{l:"總缺失",v:s.totalDefects,c:"var(--red)"},{l:"優點",v:s.positives,c:"var(--green)"},{l:"結案率",v:s.closureRate.toFixed(1)+'%',c:"var(--cyan)"}].map((x,i)=>`
-        <div style="padding:18px 10px;text-align:center;border-right:${i<5?'1px solid var(--border)':'none'}">
-          <div style="font-size:10px;color:var(--textMut);font-weight:600;margin-bottom:6px">${x.l}</div>
-          <div style="font-size:20px;font-weight:800;color:${x.c};font-family:var(--mono)">${x.v}</div>
-        </div>`).join('')}
-    </div>
-    <div class="grid grid-2" style="gap:0;margin-bottom:22px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden">
-      <div style="padding:14px 18px;border-right:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11px;color:var(--textMut);font-weight:600">⚠️ TPC 罰款</span>
-        <span style="font-size:18px;font-weight:800;color:var(--red);font-family:var(--mono)">NT$${(s.penaltyAmount||0).toLocaleString()}</span>
-      </div>
-      <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11px;color:var(--textMut);font-weight:600">🏛️ 政府機關罰款</span>
-        <span style="font-size:18px;font-weight:800;color:var(--red);font-family:var(--mono)">NT$${(s.govPenalty||0).toLocaleString()}</span>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:22px;border-left:3px solid var(--amber)">
-      <div class="card-head"><h3>🏢 NMDC 內部開立 (Penalty &amp; NCR)</h3><span style="font-size:10px;color:var(--textMut)">NMDC 自行對承攬商開立 · 獨立統計 · 依日期／區域／承攬商</span></div>
-      <div class="grid grid-5" style="gap:0">
-        ${[
-          {l:"NMDC 罰款件數",v:s.nmdcPenTotal||0,c:'var(--amber)',sub:s.nmdcPenRevoked?`含 ${s.nmdcPenRevoked} 筆已撤銷`:'無撤銷'},
-          {l:"NMDC 罰款金額",v:'NT$'+((s.nmdcPenAmount||0).toLocaleString()),c:'var(--red)',sub:`含撤銷共 NT$${(s.nmdcPenAmountAll||0).toLocaleString()}`},
-          {l:"NMDC NCR 件數",v:s.nmdcNcrTotal||0,c:'var(--blue)',sub:'同一改善單編號計 1 筆'},
-          {l:"NMDC NCR 未結案",v:s.nmdcNcrOpen||0,c:'var(--red)',sub:`已結 ${s.nmdcNcrClosed||0}`},
-          {l:"NMDC NCR 結案率",v:(s.nmdcNcrClosure||0).toFixed(1)+'%',c:(s.nmdcNcrClosure>=80?'var(--green)':s.nmdcNcrClosure>=60?'var(--amber)':'var(--red)'),sub:''}
-        ].map((x,i)=>`
-          <div style="padding:18px 10px;text-align:center;border-right:${i<4?'1px solid var(--border)':'none'};border-top:3px solid ${x.c}">
-            <div style="font-size:10px;color:var(--textMut);font-weight:600;margin-bottom:6px">${x.l}</div>
-            <div style="font-size:18px;font-weight:800;color:${x.c};font-family:var(--mono)">${x.v}</div>
-            ${x.sub?`<div style="font-size:9px;color:var(--textMut);margin-top:4px">${x.sub}</div>`:''}
-          </div>`).join('')}
-      </div>
-      <div style="border-top:1px solid var(--border)">
-        <div style="padding:10px 16px;font-size:11px;font-weight:700;color:var(--amber)">⚠️ NMDC 罰款明細 (${(kpi.nmdcPenList||[]).length}) <span style="color:var(--textMut);font-weight:500">· NCR 明細請見「缺失管理」頁</span></div>
-        <div style="max-height:360px;overflow:auto"><table class="tbl">
-          <thead><tr><th>編號</th><th>日期</th><th>承攬商</th><th>違規事實</th><th>金額</th></tr></thead>
-          <tbody>${(kpi.nmdcPenList||[]).length>0?kpi.nmdcPenList.map(d=>`
-            <tr style="${d.revoked?'opacity:.5':''}">
-              <td style="font-family:var(--mono);font-size:10px;color:var(--amber)">${d.penaltyNo||'-'}${d.revoked?' <span style="color:var(--textMut)">(撤銷)</span>':''}</td>
-              <td style="white-space:nowrap">${d.date||'-'}</td>
-              <td style="font-weight:600">${d.subcontractor||'-'}</td>
-              <td style="max-width:460px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(d.description||'').replace(/"/g,'&quot;')}">${d.description||'-'}</td>
-              <td style="font-family:var(--mono);color:${d.revoked?'var(--textMut)':'var(--red)'};text-decoration:${d.revoked?'line-through':'none'}">${d.penaltyAmount?'NT$'+d.penaltyAmount.toLocaleString():'-'}</td>
-            </tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--textMut)">無資料</td></tr>'}</tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <div class="grid grid-2" style="margin-bottom:22px">
-      <div class="card" style="padding:18px"><div style="font-size:13px;font-weight:700;margin-bottom:14px">📈 月度趨勢 <span style="font-size:10px;color:var(--textMut);font-weight:500">(SOC / TPC NCR / Gov)</span></div><div style="height:220px"><canvas id="trendCanvas"></canvas></div></div>
-      <div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px"><div style="font-size:13px;font-weight:700">📊 危害種類統計（全部） <span style="font-size:10px;color:var(--textMut);font-weight:500">(SOC / TPC NCR / Gov / NMDC NCR)</span></div><div style="display:flex;align-items:center;gap:8px"><select onchange="_catTopN=this.value" style="padding:5px 8px;font-size:12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)">${['10','15','20','all'].map(function(v){return '<option value="'+v+'"'+(_catTopN===v?' selected':'')+'>'+(v==='all'?'全部':'Top '+v)+'</option>';}).join('')}</select><button class="btn btn-def btn-sm" onclick="downloadCatChartHi()">⬇ 下載（簡報版）</button></div></div><div style="height:300px;overflow-y:auto"><div style="height:${Math.max(280, kpi.socByCategory.length*28+20)}px"><canvas id="catCanvas"></canvas></div></div></div>
-    </div>
-    <div class="card" style="margin-bottom:22px">
-      <div class="card-head"><h3>📈 危害種類每月走勢</h3><span style="font-size:10px;color:var(--textMut)">可選「總體」，或單選／複選各危害種類 (SOC / TPC NCR / Gov / NMDC NCR)</span></div>
-      <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <button class="pill-btn" style="background:${hazTotal?'#111827':'var(--card)'};color:${hazTotal?'#fff':'var(--textSec)'};border:1px solid var(--border)" onclick="toggleHazTotal()">總體</button>
-        <span style="width:1px;height:18px;background:var(--border);margin:0 4px"></span>
-        ${_lastHaz.cats.map((c,i)=>{const on=hazSel.has(c.name);const col=PAL[i%PAL.length];return `<button class="pill-btn" style="background:${on?col:'var(--card)'};color:${on?'#fff':'var(--textSec)'};border:1px solid ${on?col:'var(--border)'}" onclick="toggleHazCatIdx(${i})">${esc(c.name)}</button>`;}).join('')}
-        ${_lastHaz.cats.length?`<span style="width:1px;height:18px;background:var(--border);margin:0 4px"></span><button class="pill-btn" style="background:var(--card);color:var(--textSec);border:1px solid var(--border)" onclick="hazAll()">全選</button><button class="pill-btn" style="background:var(--card);color:var(--textSec);border:1px solid var(--border)" onclick="hazNone()">清除</button>`:''}
-      </div>
-      <div style="padding:0 16px 16px;height:300px"><canvas id="hazTrendCanvas"></canvas></div>
-    </div>
-    <div class="grid grid-2" style="margin-bottom:22px">
-      <div class="card">
-        <div class="card-head"><h3>🏆 承包商績效（缺失）<span style="font-size:10px;color:var(--textMut);font-weight:500;margin-left:4px">依所選來源（含 NMDC NCR）</span></h3></div>
-        <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>排名</th><th>承包商</th><th>條件</th><th>行為</th><th>合計</th><th>結案率</th></tr></thead>
-        <tbody>${kpi.contractorRank.length > 0 ? kpi.contractorRank.map((c,i)=>{const r=c.total>0?Math.round((c.closed/c.total)*100):0;return`
-          <tr><td style="font-weight:700;color:${i===0?'var(--amber)':'var(--text)'}">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</td>
-          <td style="font-weight:600">${c.name}</td>
-          <td style="font-family:var(--mono)">${c.cond}</td><td style="font-family:var(--mono)">${c.act}</td><td style="font-family:var(--mono);font-weight:700">${c.total}</td>
-          <td>${badge(r+'%',r>=80?'var(--green)':r>=60?'var(--amber)':'var(--red)')}</td></tr>`}).join('') : '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--textMut)">無資料</td></tr>'}</tbody></table></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>🌟 優點排名</h3></div>
-        <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>排名</th><th>承包商</th><th>SOC</th><th>TPC/Gov</th><th>合計</th></tr></thead>
-        <tbody>${kpi.positiveRank.length > 0 ? kpi.positiveRank.map((c,i)=>`
-          <tr><td style="font-weight:700;color:${i===0?'var(--green)':'var(--text)'}">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</td>
-          <td style="font-weight:600">${c.name}</td>
-          <td style="font-family:var(--mono)">${c.soc}</td>
-          <td style="font-family:var(--mono)">${c.tpc}</td>
-          <td style="font-family:var(--mono);font-weight:700;color:var(--green)">${c.count}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--textMut)">無資料</td></tr>'}</tbody></table></div>
-      </div>
-    </div>
-    <div class="card" style="margin-bottom:22px">
-      <div class="card-head"><h3>📋 缺失改善追蹤 <span style="font-size:10px;color:var(--textMut);font-weight:500;margin-left:4px">SOC/TPC/Gov</span></h3></div>
-      <div class="grid grid-4" style="padding:16px;gap:10px">
-        <div style="text-align:center;padding:12px;background:var(--greenBg);border-radius:8px"><div style="font-size:10px;color:var(--textMut);margin-bottom:4px">條件已結案</div><div style="font-size:24px;font-weight:800;color:var(--green);font-family:var(--mono)">${s.conditionClosed}</div></div>
-        <div style="text-align:center;padding:12px;background:var(--amberBg);border-radius:8px"><div style="font-size:10px;color:var(--textMut);margin-bottom:4px">條件未結案</div><div style="font-size:24px;font-weight:800;color:var(--amber);font-family:var(--mono)">${s.conditionOpen}</div></div>
-        <div style="text-align:center;padding:12px;background:var(--blueBg);border-radius:8px"><div style="font-size:10px;color:var(--textMut);margin-bottom:4px">行為已結案</div><div style="font-size:24px;font-weight:800;color:var(--blue);font-family:var(--mono)">${s.actionClosed}</div></div>
-        <div style="text-align:center;padding:12px;background:var(--redBg);border-radius:8px"><div style="font-size:10px;color:var(--textMut);margin-bottom:4px">行為未結案</div><div style="font-size:24px;font-weight:800;color:var(--red);font-family:var(--mono)">${s.actionOpen}</div></div>
-      </div>
-    </div>`;
-
-  setTimeout(()=>{
-    if(trendChart)trendChart.destroy();if(catChart)catChart.destroy();
-    const tc=document.getElementById('trendCanvas');const cc=document.getElementById('catCanvas');
-    if(tc && kpi.monthly.length > 0) trendChart=new Chart(tc,{type:'line',data:{labels:kpi.monthly.map(m=>m.m),datasets:[{label:'SOC',data:kpi.monthly.map(m=>m.soc),borderColor:'#f59e0b',borderWidth:2,tension:.4,pointRadius:3,fill:false},{label:'NCR',data:kpi.monthly.map(m=>m.ncr),borderColor:'#ef4444',borderWidth:2,tension:.4,pointRadius:3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#5b6675',font:{size:10}}}},scales:{x:{ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}},y:{ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}}}}});
-    else if(tc) trendChart=new Chart(tc,{type:'line',data:{labels:['無資料'],datasets:[{data:[0],borderColor:'#5b6675',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
-
-    const topCats = kpi.socByCategory; // 顯示全部危害種類
-    const totalCats = kpi.socByCategory.reduce((s,c)=>s+c.value,0);
-    if(cc && topCats.length > 0) catChart=new Chart(cc,{
-      type:'bar',
-      data:{ labels:topCats.map(c=>c.name), datasets:[{data:topCats.map(c=>c.value),backgroundColor:PAL,borderRadius:4}] },
-      options:{
-        responsive:true,maintainAspectRatio:false,indexAxis:'y',
-        layout:{padding:{right:60}},
-        plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>{const pct=totalCats>0?(ctx.parsed.x/totalCats*100).toFixed(1):0;return `${ctx.parsed.x} 件 (${pct}%)`;}}} },
-        scales:{ x:{ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}}, y:{ticks:{color:'#5b6675',font:{size:10}},grid:{display:false}} },
-        animation:{onComplete:function(){
-          const chart=this; const ctx=chart.ctx;
-          ctx.font='bold 10px DM Sans, sans-serif';
-          ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#1b2433';
-          chart.data.datasets[0].data.forEach((value, idx) => { const meta = chart.getDatasetMeta(0).data[idx]; const pct = totalCats > 0 ? (value/totalCats*100).toFixed(1) : 0; ctx.fillText(`${value} (${pct}%)`, meta.x + 6, meta.y); });
-        }}
-      }
-    });
-    else if(cc) catChart=new Chart(cc,{type:'bar',data:{labels:['無資料'],datasets:[{data:[0],backgroundColor:['#5b6675']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
-
-    // 危害種類每月走勢
-    const htc=document.getElementById('hazTrendCanvas');
-    if(htc){
-      if(hazTrendChart)hazTrendChart.destroy();
-      const ds=[];
-      if(hazTotal) ds.push({label:'總體',data:_lastHaz.total,borderColor:'#111827',backgroundColor:'#111827',borderWidth:2.5,tension:.3,pointRadius:2});
-      _lastHaz.cats.forEach((c,i)=>{ if(hazSel.has(c.name)){ const col=PAL[i%PAL.length]; ds.push({label:c.name,data:c.data,borderColor:col,backgroundColor:col,borderWidth:2,tension:.3,pointRadius:2}); } });
-      hazTrendChart=new Chart(htc,{type:'line',data:{labels:_lastHaz.months,datasets:ds.length?ds:[{label:'（未選擇）',data:_lastHaz.months.map(()=>null),borderColor:'#e4e8ef'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#5b6675',font:{size:10},boxWidth:12}}},scales:{x:{ticks:{color:'#5b6675',font:{size:10}},grid:{color:'#e4e8ef'}},y:{beginAtZero:true,ticks:{color:'#5b6675',font:{size:10},precision:0},grid:{color:'#e4e8ef'}}}}});
-    }
-  },100);
-}
-
-let defTab = 'soc';
-function renderDeficiency(){
-  const el=document.getElementById('page-deficiency');
-  if (!sheetLoaded) { el.innerHTML='<div style="padding:40px;text-align:center;color:var(--textMut)">載入中... 請等待 Google Sheet 連線完成</div>'; return; }
-  const g = gsheetData;
-  const todayStr = new Date().toISOString().slice(0,10);
-  const socOpen = g.allData.filter(d => d.source === 'SOC' && d.type !== '優點' && !d.solved);
-  const tpcOpen = g.allData.filter(d => d.source === 'TPC NCR' && d.type !== '優點' && !d.solved);
-  const govOpen = g.allData.filter(d => d.source === 'Gov' && d.type !== '優點' && !d.solved);
-  const tpcOverdue = tpcOpen.filter(d => d.dueDate && d.dueDate < todayStr).length;
-  const govOverdue = govOpen.filter(d => d.dueDate && d.dueDate < todayStr).length;
-  const nmdcOpen = dedupeNmdcNcr(g.allData.filter(d => d.source === 'NMDC NCR')).filter(d => !d.solved); // 同一改善單編號只算 1 筆
-  const nmdcOverdue = nmdcOpen.filter(d => d.dueDate && d.dueDate < todayStr).length;
-  el.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="pill-btn" style="background:${defTab==='soc'?'var(--amberBg)':'var(--card)'};color:${defTab==='soc'?'var(--amber)':'var(--textSec)'}" onclick="defTab='soc';renderDeficiency()">SOC 未結案 (${socOpen.length})</button>
-        <button class="pill-btn" style="background:${defTab==='tpc'?'var(--blueBg)':'var(--card)'};color:${defTab==='tpc'?'var(--blue)':'var(--textSec)'}" onclick="defTab='tpc';renderDeficiency()">TPC NCR 未結案 (${tpcOpen.length})${tpcOverdue>0?` <span style="color:var(--red);margin-left:4px">⚠️ ${tpcOverdue} 逾期</span>`:''}</button>
-        <button class="pill-btn" style="background:${defTab==='gov'?'rgba(6,182,212,.15)':'var(--card)'};color:${defTab==='gov'?'var(--cyan)':'var(--textSec)'}" onclick="defTab='gov';renderDeficiency()">🏛️ 政府機關 未結案 (${govOpen.length})${govOverdue>0?` <span style="color:var(--red);margin-left:4px">⚠️ ${govOverdue} 逾期</span>`:''}</button>
-        <button class="pill-btn" style="background:${defTab==='nmdc'?'var(--amberBg)':'var(--card)'};color:${defTab==='nmdc'?'var(--amber)':'var(--textSec)'}" onclick="defTab='nmdc';renderDeficiency()">🏢 NMDC NCR 未結案 (${nmdcOpen.length})${nmdcOverdue>0?` <span style="color:var(--red);margin-left:4px">⚠️ ${nmdcOverdue} 逾期</span>`:''}</button>
-      </div>
-    </div>
-    ${defTab === 'soc' ? renderSOCTable(socOpen) : defTab === 'tpc' ? renderTPCTable(tpcOpen) : defTab === 'nmdc' ? renderNmdcNcrTable(nmdcOpen) : renderGovTable(govOpen)}`;
-}
-
 function renderGovTable(items) {
   const todayStr = new Date().toISOString().slice(0,10);
   return `<div class="card"><div style="overflow-x:auto"><table class="tbl">
@@ -2057,7 +1910,7 @@ function renderKpiForms(){
         <button class="btn btn-def" onclick="printKpiForm()">🖨 列印紙本</button>
         <button class="btn btn-pri" onclick="saveKpiSubmission()">💾 儲存並計入統計</button>
       </div>
-      <p style="font-size:11px;color:var(--textMut);margin:-6px 0 12px" class="kpi-noprint">填寫後可直接「列印紙本」（白底 A4），或「儲存並計入統計」。${kpiOpen==='bsa'?'BSA 會依勾選的 Category／Item 累計次數；':'本表單以份數統計；'}列印時會自動隱藏側邊欄與深色介面。</p>
+      <p style="font-size:11px;color:var(--textMut);margin:-6px 0 12px" class="kpi-noprint">填寫後可直接「列印紙本」（白底 A4），或「儲存並計入統計」。${kpiOpen==='bsa'?'BSA 會依勾選的 Category／Item 累計次數；':'本表單以份數統計；'}列印時會自動隱藏頁首與深色介面。</p>
       ${buildKpiFormHtml(kpiOpen)}
       <div class="kpi-toolbar kpi-noprint" style="margin-top:14px;justify-content:flex-end">
         <button class="btn btn-def" onclick="printKpiForm()">🖨 列印紙本</button>
@@ -2176,17 +2029,515 @@ function renderKpiForms(){
     </div>`;
 }
 
+
+// ════════════════════════════════════════════════════════════════════
+//  v2 UI — layout, navigation and analytics views
+//  (data loading, forms, schedule, tracking and KPI-form logic above are unchanged)
+// ════════════════════════════════════════════════════════════════════
+const NAV = [
+  {id:"home",label:"總覽",en:"Overview"},
+  {id:"insights",label:"管理洞察",en:"Insights"},
+  {id:"dashboard",label:"績效儀表板",en:"Dashboard"},
+  {id:"contractors",label:"承攬商分析",en:"Contractors"},
+  {id:"deficiency",label:"缺失管理",en:"Deficiency"},
+  {id:"tracking",label:"追蹤事項",en:"Tracking"},
+  {id:"schedule",label:"班表",en:"Schedule"},
+  {id:"kpiforms",label:"KPI 表單",en:"Forms"},
+  {id:"tools",label:"工具",en:"Tools"}
+];
+const PAGE_META = {
+  home:{t:"總覽 Overview",q:"專案 HSE 現況一覽：未結缺失、逾期項目、結案率與落後指標。"},
+  insights:{t:"管理洞察 Management Insights",q:"依目前篩選條件自動產生的重點發現與管理建議。"},
+  dashboard:{t:"績效儀表板 Performance Dashboard",q:"缺失統計、結案率、OSHA 落後指標與危害種類分析。點選任一長條或圖塊可展開明細。"},
+  contractors:{t:"承攬商分析 Contractor Analysis",q:"各承攬商的缺失負荷、危害分布與優先處理矩陣。"},
+  deficiency:{t:"缺失管理 Deficiency Register",q:"各來源未結案缺失清單，逾期項目以紅色標示。"},
+  tracking:{t:"追蹤事項 Tracking",q:"HSE 團隊待辦與追蹤事項。"},
+  schedule:{t:"班表 Schedule",q:"HSE 人員排班與請假紀錄。"},
+  kpiforms:{t:"KPI 表單 Forms",q:"BSA / PTW / HIP / RA 表單填寫、列印與統計。"},
+  tools:{t:"工具 Tools",q:"常用工具與計算器。"}
+};
+const SRC_ALL = ['SOC','TPC NCR','Gov','NMDC NCR'];
+const SRC_LBL = {'SOC':'SOC','TPC NCR':'TPC NCR','Gov':'政府機關','NMDC NCR':'NMDC NCR','NMDC Penalty':'NMDC 罰款'};
+const SRC_C = {'SOC':'#0a6a82','TPC NCR':'#7c5cc4','Gov':'#2a6fdb','NMDC NCR':'#07a152','NMDC Penalty':'#c25e00'};
+const C_COND = '#e08a00', C_ACT = '#a8201a', C_OTH = '#9aa8b3';
+let srcSel = new Set(SRC_ALL);
+const FLT = {start:'',end:'',sub:'All',loc:'All'};
+let UI = {sel:{},det:null,more:{}};
+const CH = {};   // live Chart.js instances
+let hazSel=new Set(); let hazTotal=true; let _lastHaz={months:[],total:[],cats:[]};
+let defQ = '';
+let defTab = 'soc';
+
+const $id = id => document.getElementById(id);
+const pct = (a,b,d=1) => b ? (100*a/b).toFixed(d) : (0).toFixed(d);
+const fmt = n => (n==null||isNaN(n)) ? '—' : Number(n).toLocaleString();
+const short = s => String(s||'').split(/\s+/)[0] || String(s||'');
+const daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+const isOD = d => !d.solved && d.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(d.dueDate) && d.dueDate < today();
+const isDef = d => d.type==='缺點' || d.type==='罰單';
+const stCol = v => v>=95 ? 'var(--closed)' : v>=80 ? 'var(--min)' : 'var(--open)';
+const stTxt = v => v>=95 ? '優秀 ON TRACK' : v>=80 ? '注意 WATCH' : '需改善 ACT';
+const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+// ── filters & scope ─────────────────────────────────────────────────
+function getF(){ const r=getDateRange(); return {start:FLT.start||r.start,end:FLT.end||r.end,sub:FLT.sub,loc:FLT.loc,src:srcSel.size?SRC_ALL.filter(s=>srcSel.has(s)):SRC_ALL.slice()}; }
+function inF(d,f){ return d.date>=f.start && d.date<=f.end && (f.sub==='All'||d.subcontractor===f.sub) && (f.loc==='All'||d.location===f.loc); }
+// deficiencies (缺點/罰單) in scope; NMDC NCR rows sharing one 改善單編號 count once
+function scope(f,src){ if(!sheetLoaded) return []; src=src||f.src;
+  let L=gsheetData.allData.filter(d=>isDef(d)&&src.includes(d.source)&&inF(d,f));
+  const n=L.filter(d=>d.source==='NMDC NCR'); if(n.length) L=L.filter(d=>d.source!=='NMDC NCR').concat(dedupeNmdcNcr(n));
+  return L; }
+function stat(L){ let o=0,od=0; L.forEach(d=>{ if(!d.solved){o++; if(isOD(d)) od++;} }); return {cnt:L.length,o,c:L.length-o,od,cl:L.length?100*(L.length-o)/L.length:0}; }
+function groupBy(L,key){ const m=new Map(); L.forEach(d=>{ const k=key(d); if(!k) return; if(!m.has(k)) m.set(k,[]); m.get(k).push(d); }); return m; }
+function rerender(){ renderPage(currentPage); }
+function resetF(){ FLT.start='';FLT.end='';FLT.sub='All';FLT.loc='All'; srcSel=new Set(SRC_ALL); UI={sel:{},det:null,more:{}}; rerender(); }
+
+function fbar(){
+  if(!sheetLoaded) return '';
+  const f=getF(), subs=new Set(), locs=new Set();
+  gsheetData.allData.forEach(d=>{ if(d.subcontractor) subs.add(d.subcontractor); if(d.location) locs.add(d.location); });
+  const opt=(arr,v)=>'<option value="All">全部</option>'+[...arr].sort().map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  const y=today().slice(0,4), r=getDateRange();
+  const isAll=!FLT.start&&!FLT.end;
+  return `<section class="fbar" aria-label="Filters">
+    <span class="fl">篩選 Filters</span>
+    <div class="fg"><input type="date" value="${f.start}" onchange="FLT.start=this.value;rerender()" aria-label="起始日期"><span class="hint">–</span><input type="date" value="${f.end}" onchange="FLT.end=this.value;rerender()" aria-label="結束日期"></div>
+    <div class="fg"><button type="button" class="chip${isAll?' on':''}" data-act="rng" data-k="all">全期</button><button type="button" class="chip${FLT.start===y+'-01-01'&&!FLT.end?' on':''}" data-act="rng" data-k="ytd">${y} 年</button><button type="button" class="chip${FLT.k90?' on':''}" data-act="rng" data-k="90">近 90 天</button></div>
+    <div class="fg"><span class="fl">來源</span>${SRC_ALL.map(s=>`<button type="button" class="chip${srcSel.has(s)?' on':''}" data-act="srct" data-k="${s}"><i class="dot" style="background:${SRC_C[s]}"></i>${SRC_LBL[s]}</button>`).join('')}</div>
+    <div class="fg"><span class="fl">承攬商</span><select onchange="FLT.sub=this.value;rerender()">${opt(subs,FLT.sub)}</select><span class="fl">區域</span><select onchange="FLT.loc=this.value;rerender()">${opt(locs,FLT.loc)}</select></div>
+    <button type="button" class="pillbtn" onclick="resetF()">重設</button>
+  </section>`;
+}
+
+// ── small building blocks ───────────────────────────────────────────
+function meter(segs){ return `<div class="meter">${segs.map(s=>`<i style="width:${s[0]}%;background:${s[1]}"></i>`).join('')}</div>`; }
+function kstrip(items,label){ return `<section class="kpis" aria-label="${label||'KPI'}">${items.map(k=>{
+  const tag=k.act?`button type="button" data-act="${k.act}" data-k="${esc(k.k||'')}"`:'div';
+  return `<${tag} class="k${k.act?' mag':''}" style="${k.kc?'--kc:'+k.kc+';':''}${k.act?'position:relative':''}"><span class="l">${k.l}</span><span class="v num"${k.c?` style="color:${k.c}"`:''}>${k.v}</span>${k.s?`<span class="s">${k.s}</span>`:''}${k.m!=null?meter([[k.m,k.mc||'var(--closed)']]):''}</${k.act?'button':'div'}>`;}).join('')}</section>`; }
+function vbars(items,max,o={}){ max=max||1;
+  return `<div class="bars${o.mini?' mini':''}${o.tall?' tall':''}" style="--lw:${o.lw||'230px'};--vw:${o.vw||'110px'}">`+items.map(it=>{
+    const inner=`<span class="bl" title="${esc(it.label)}">${esc(it.label)}</span><span class="bt">${it.segs.map(s=>s[0]>0?`<i style="width:${(100*s[0]/max).toFixed(2)}%;background:${s[1]}" title="${esc(s[2]||'')}">${o.tall&&s[0]/max>.07?s[0]:''}</i>`:'').join('')}</span><span class="bv">${it.val}</span>`;
+    return it.act?`<button type="button" class="br mag${it.sel?' sel':''}" data-act="${it.act}" data-k="${esc(it.k)}">${inner}</button>`:`<div class="br">${inner}</div>`;
+  }).join('')+'</div>'; }
+function moreBtn(k,n,lim){ return n>lim?`<button type="button" class="more" data-act="more" data-k="${k}">${UI.more[k]?'收合 Show fewer':'顯示全部 '+n+' 項'}</button>`:''; }
+function legend(arr){ return `<div class="legend">${arr.map(x=>`<span><i class="sw" style="background:${x[1]}"></i>${x[0]}</span>`).join('')}</div>`; }
+function ring(p,c,label,sub,act,k,i){
+  const R=34,C=2*Math.PI*R,d=C*Math.max(0,Math.min(p,100))/100;
+  const tag=act?`button type="button" data-act="${act}" data-k="${esc(k)}"`:'div';
+  return `<${tag} class="ringc${act?' mag':''}"><svg viewBox="0 0 90 90" width="104" height="104" aria-hidden="true"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--sf2)" stroke-width="9"/><circle class="ring" style="--i:${i||0}" cx="45" cy="45" r="${R}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} 999" transform="rotate(-90 45 45)"/><text x="45" y="51" text-anchor="middle" class="ringt">${p.toFixed(0)}%</text></svg><b>${label}</b><span>${sub}</span><span class="ring-st" style="color:${c};background:color-mix(in srgb,${c} 13%,transparent)">${stTxt(p)}</span></${act?'button':'div'}>`; }
+function srcBadge(s){ return `<span class="srcb" style="background:${SRC_C[s]||'#647587'}">${esc(SRC_LBL[s]||s)}</span>`; }
+function vh(id){
+  const i=NAV.findIndex(n=>n.id===id), m=PAGE_META[id]||{t:id}, pv=NAV[i-1], nx=NAV[i+1];
+  const b=(v,d,l)=>`<button type="button" class="pnav-b" ${v?`data-act="tab" data-k="${v.id}" title="${l}: ${v.label}"`:'disabled'} aria-label="${l}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`;
+  return `<div class="vh"><div><div class="eb">Section ${i+1} of ${NAV.length} · ${NAV[i].en}</div><h2>${m.t}</h2>${m.q?`<p>${m.q}</p>`:''}</div><div class="pnav"><span class="pnav-pos">${i+1} / ${NAV.length}</span>${b(pv,'M15 18l-6-6 6-6','上一頁')}${b(nx,'M9 6l6 6-6 6','下一頁')}</div></div>`; }
+function loadingBlock(){ return (!sheetLoaded && !sheetLoadError) ? '<div><div class="loading-bar"><div class="fill"></div></div><p class="hint" style="text-align:center;margin-top:8px">正在從 Google Sheet 載入資料…</p></div>' : (sheetLoadError ? '<div class="attn" style="animation:none"><span class="attn-h"><i class="attn-dot"></i>連線失敗</span><span style="font-size:14px">Google Sheet 無法連線，目前顯示本地資料。請確認 Sheet 已設定為「知道連結的人可檢視」，再按右上「重新整理」。</span></div>' : ''); }
+
+// ── drill-down detail ───────────────────────────────────────────────
+function pick(sel,title,fn,st){
+  const same=JSON.stringify(sel)===JSON.stringify(UI.sel);
+  UI.sel=same?{}:sel; UI.det=same?null:{title,f:fn,st:st||'all'}; UI.more.det=false;
+  rerender(); if(!same) reveal();
+}
+function reveal(){ requestAnimationFrame(()=>{ const el=$id('det'); if(!el) return; const t=el.getBoundingClientRect().top; if(t>innerHeight-160) window.scrollTo({top:scrollY+t-90,behavior:'smooth'}); }); }
+function detHTML(){
+  const d=UI.det;
+  if(!d) return `<div class="empty">點選上方的長條、圖塊、熱圖格或氣泡，即可在此列出對應的缺失明細。<br><span style="font-size:12px">Select a bar, tile, heatmap cell or bubble to list the underlying items.</span></div>`;
+  const all=scope(getF()).filter(d.f), s=stat(all);
+  let L=d.st==='open'?all.filter(x=>!x.solved):d.st==='closed'?all.filter(x=>x.solved):d.st==='od'?all.filter(isOD):all;
+  L.sort((a,b)=>(a.solved-b.solved)||(isOD(b)-isOD(a))||(b.date||'').localeCompare(a.date||''));
+  const lim=UI.more.det?L.length:150, T=today();
+  const row=x=>{ const od=isOD(x), ref=x.ncrNo||x.docNo||x.penaltyNo||'';
+    const stc=x.solved?'<span class="st c">已結案</span>':od?`<span class="st od">逾期 ${daysBetween(x.dueDate,T)} 天</span>`:'<span class="st o">未結案</span>';
+    const typ=x.defectCategory==='Action'?'<span class="st" style="color:#8a1c17;background:#f6d9d6">行為</span>':x.defectCategory==='Condition'?'<span class="st" style="color:#8a5300;background:#fdebc8">條件</span>':'';
+    return `<tr><td>${srcBadge(x.source)}</td><td class="ref">${esc(ref)||'—'}${x.mergedCount>1?`<div class="hint" style="font-size:11px">合併 ${x.mergedCount} 列</div>`:''}</td><td class="ref">${esc(x.date||'—')}</td><td style="font-weight:600;white-space:nowrap">${esc(x.subcontractor||'—')}</td><td>${esc(x.location||'—')}</td><td>${typ}${x.type==='罰單'?' <span class="st" style="color:#fff;background:#c25e00">罰單</span>':''}</td><td>${esc(x.category||'—')}</td><td style="min-width:260px">${esc(x.description||'—')}${x.penaltyAmount?`<div class="hint">罰款 NT$${fmt(x.penaltyAmount)}</div>`:''}</td><td>${stc}</td><td class="ref">${esc(x.dueDate||'—')}</td></tr>`; };
+  return `<section class="det" id="det" aria-label="Detail"><div class="det-h"><div><div class="eb">缺失明細 Detail</div><h3>${esc(d.title)}</h3></div>
+    <span class="s">${s.cnt} 筆 · 未結 ${s.o} · 已結 ${s.c}${s.od?` · 逾期 ${s.od}`:''}</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="狀態">${[['all','全部'],['open','未結'],['od','逾期'],['closed','已結']].map(([k,l])=>`<button type="button" data-act="st" data-k="${k}" aria-pressed="${d.st===k}">${l}</button>`).join('')}</div><button type="button" class="x" data-act="xls">⬇ Excel</button><button type="button" class="x" data-act="clr">✕ 關閉</button></div></div>
+    <div class="det-b"><table class="fd"><thead><tr><th>來源</th><th>編號</th><th>日期</th><th>承攬商</th><th>地點</th><th>類型</th><th>危害種類</th><th>內容</th><th>狀態</th><th>期限</th></tr></thead><tbody>${L.length?L.slice(0,lim).map(row).join(''):'<tr><td colspan="10" style="text-align:center;padding:26px;color:var(--mut)">無符合項目</td></tr>'}</tbody></table>
+    ${L.length>lim?`<div style="padding:8px 12px"><button type="button" class="more" data-act="more" data-k="det">顯示全部 ${L.length} 筆</button></div>`:''}</div></section>`;
+}
+function exportDet(){
+  if(!UI.det||typeof XLSX==='undefined') return;
+  const all=scope(getF()).filter(UI.det.f), st=UI.det.st;
+  const L=st==='open'?all.filter(x=>!x.solved):st==='closed'?all.filter(x=>x.solved):st==='od'?all.filter(isOD):all;
+  const rows=L.map(x=>({來源:SRC_LBL[x.source]||x.source,編號:x.ncrNo||x.docNo||'',日期:x.date||'',承攬商:x.subcontractor||'',地點:x.location||'',類型:x.defectCategory==='Action'?'行為':x.defectCategory==='Condition'?'條件':'',危害種類:x.category||'',內容:x.description||'',狀態:x.solved?'已結案':isOD(x)?'逾期':'未結案',期限:x.dueDate||'',罰款:x.penaltyAmount||''}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Detail');
+  XLSX.writeFile(wb,'缺失明細_'+today()+'.xlsx');
+}
+
+// ── 1. Overview ─────────────────────────────────────────────────────
+function renderHome(){
+  const el=$id('page-home'); const range=getDateRange();
+  const kpi=calcKPI(range.start,range.end,'All','All','All','All'), s=kpi.summary;
+  const all=sheetLoaded?gsheetData.allData:[];
+  const openBy=src=>all.filter(d=>d.source===src&&d.type!=='優點'&&!d.solved);
+  const oSOC=openBy('SOC'),oTPC=openBy('TPC NCR'),oGov=openBy('Gov');
+  const oN=sheetLoaded?dedupeNmdcNcr(all.filter(d=>d.source==='NMDC NCR')).filter(d=>!d.solved):[];
+  const openAll=[...oSOC,...oTPC,...oGov], od=[...oTPC,...oGov,...oN].filter(isOD);
+  const pendingTrk=state.trk.filter(t=>t.status!=='done').length;
+  const F0={start:range.start,end:range.end,sub:'All',loc:'All',src:SRC_ALL.slice()};
+  const L=scope(F0), byC=[...groupBy(L,d=>d.subcontractor)].map(([n,l])=>({n,...stat(l)})).sort((a,b)=>b.o-a.o||b.cnt-a.cnt);
+  const byH=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,v:l.length})).sort((a,b)=>b.v-a.v);
+  const topC=byC[0], odOld=od.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+  const nmdcCl=s.nmdcNcrClosure||0;
+
+  // donut of top hazard types
+  const top=byH.slice(0,6), rest=byH.slice(6).reduce((a,x)=>a+x.v,0), tot=byH.reduce((a,x)=>a+x.v,0)||1;
+  const segs=top.map((x,i)=>({n:x.n,v:x.v,c:PAL[i%PAL.length]})).concat(rest?[{n:'其他 Others',v:rest,c:'#c9d3da'}]:[]);
+  let off=0; const R=54,Cc=2*Math.PI*R;
+  const donut=`<svg viewBox="0 0 140 140" width="150" height="150" style="flex:none" role="img" aria-label="危害種類分布">${segs.map(x=>{const len=Cc*x.v/tot;const c=`<circle class="donut-s" data-tip="${esc(x.n)}：${x.v} 件 (${pct(x.v,tot)}%)" ${x.n!=='其他 Others'?`data-act="gohaz" data-k="${esc(x.n)}"`:''} cx="70" cy="70" r="${R}" fill="none" stroke="${x.c}" stroke-width="22" stroke-dasharray="${Math.max(len-1.2,0).toFixed(2)} ${Cc}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"/>`;off+=len;return c;}).join('')}<text x="70" y="68" text-anchor="middle" style="font:800 22px var(--disp);fill:var(--ink)">${fmt(tot===1&&!byH.length?0:tot)}</text><text x="70" y="86" text-anchor="middle" style="font:600 10px var(--body);fill:var(--mut)">件缺失</text></svg>`;
+
+  el.innerHTML=`${loadingBlock()}
+  ${kstrip([
+    {l:'待處理缺失',v:fmt(openAll.length),s:`SOC ${oSOC.length} · TPC ${oTPC.length} · Gov ${oGov.length}`,kc:'var(--open)',c:'var(--open)',act:'tab',k:'deficiency'},
+    {l:'逾期未改善',v:fmt(od.length),s:'TPC / Gov / NMDC NCR',kc:'var(--maj)',c:od.length?'var(--maj)':'var(--closed)',act:'tab',k:'deficiency'},
+    {l:'結案率 (SOC/TPC/Gov)',v:kpi.ncrClosure.toFixed(1)+'%',s:'全期累計',kc:stCol(kpi.ncrClosure),m:kpi.ncrClosure,mc:stCol(kpi.ncrClosure)},
+    {l:'NMDC NCR 未結',v:fmt(oN.length),s:`結案率 ${nmdcCl.toFixed(1)}%`,kc:'var(--nmdc)'},
+    {l:'累計人次',v:s.totalPeople?fmt(s.totalPeople):'—',s:'Manpower',kc:'var(--obs)'},
+    {l:'安全工時',v:s.totalHours?fmt(s.totalHours):'—',s:'Safe man-hours',kc:'var(--closed)'},
+    {l:'TRIR',v:s.trir.toFixed(2),s:`Recordable ${s.rec} · LTI ${s.lti}`,kc:'var(--acc)'},
+    {l:'追蹤事項',v:fmt(pendingTrk),s:'未完成',kc:'var(--min)',act:'tab',k:'tracking'}
+  ],'Project totals')}
+  ${sheetLoaded&&(od.length||openAll.length)?`<section class="attn" aria-label="Attention"><span class="attn-h"><i class="attn-dot"></i>需要關注 ATTENTION</span><ul>
+    ${od.length?`<li><b>${od.length}</b> 項缺失已超過改善期限${odOld?`，最久一筆逾期 <b>${daysBetween(odOld.dueDate,today())}</b> 天（${esc(odOld.subcontractor||'—')} · ${esc(SRC_LBL[odOld.source])}）`:''}。</li>`:''}
+    ${topC&&topC.o?`<li>未結案最多的承攬商是 <b>${esc(topC.n)}</b>，共 <b>${topC.o}</b> 項未結（占全部未結 ${pct(topC.o,byC.reduce((a,x)=>a+x.o,0),0)}%）。</li>`:''}
+    ${byH[0]?`<li>最常見的危害種類是 <b>${esc(byH[0].n)}</b>，占全部缺失 ${pct(byH[0].v,tot,0)}%。</li>`:''}
+  </ul><div class="acts"><button type="button" class="pillbtn" data-act="tab" data-k="deficiency">前往缺失管理 ${ARROW}</button><button type="button" class="pillbtn" data-act="tab" data-k="contractors">承攬商分析 ${ARROW}</button><button type="button" class="pillbtn" data-act="tab" data-k="insights">管理洞察 ${ARROW}</button></div></section>`:''}
+  <section class="g3">
+    <button type="button" class="ocard" data-act="tab" data-k="dashboard"><span class="cn">03 · Dashboard</span><h3>結案率 Closure</h3>
+      <div class="dp">${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['NMDC NCR',nmdcCl]].map(x=>`<div><b class="num" style="color:${stCol(x[1])}">${x[1].toFixed(1)}%</b><span>${x[0]}</span></div>`).join('')}</div>
+      ${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['NMDC NCR',nmdcCl]].map(x=>`<div style="display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;font-size:12px"><span class="hint">${x[0]}</span>${meter([[x[1],stCol(x[1])]])}</div>`).join('')}
+      <p class="ins">目標：結案率 ≥ 95%（綠）；80–95% 注意（橘）；&lt; 80% 需改善（紅）。</p><span class="go">查看儀表板 ${ARROW}</span></button>
+    <button type="button" class="ocard" data-act="tab" data-k="contractors"><span class="cn">04 · Contractors</span><h3>未結缺失 · 前五大承攬商</h3>
+      ${byC.length?vbars(byC.slice(0,5).map(x=>({label:x.n,segs:[[x.od,'var(--maj)','逾期 '+x.od],[x.o-x.od,'var(--open)','未結 '+(x.o-x.od)]],val:`<b>${x.o}</b>`})),Math.max(byC[0].o,1),{mini:true}):'<p class="hint">尚無資料</p>'}
+      ${legend([['逾期','var(--maj)'],['未結（未逾期）','var(--open)']])}<span class="go">查看承攬商分析 ${ARROW}</span></button>
+    <div class="ocard" style="cursor:default"><span class="cn">03 · Hazards</span><h3>危害種類分布</h3>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${donut}<div class="legend" style="display:grid;gap:3px;flex:1;min-width:150px">${segs.map(x=>`<span><i class="sw" style="background:${x.c}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px" title="${esc(x.n)}">${esc(x.n)}</span><b class="num" style="margin-left:auto">${x.v}</b></span>`).join('')}</div></div>
+      <p class="ins">含 SOC / TPC NCR / 政府機關 / NMDC NCR。點選色塊可直接查看該危害種類明細。</p></div>
+  </section>
+  <section class="g2s">
+    <div class="panel" style="display:grid;grid-template-rows:auto 1fr"><div class="ph"><h3>🔔 公告欄 Announcements</h3>${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addAnnouncement()">+ 新增</button>':''}</div>
+      <div style="max-height:280px;overflow:auto;display:grid;gap:0;align-content:start">${state.ann.length?state.ann.map(a=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">${a.priority==='high'?'<span class="st od">重要</span>':'<span class="st" style="color:var(--ink2);background:var(--sf2)">一般</span>'}<span style="display:flex;align-items:center;gap:6px"><span class="ref hint">${esc(a.date)}</span>${isAdmin?`<button class="btn-ghost btn-sm" onclick="delAnn(${a.id})">🗑</button>`:''}</span></div><div style="font-size:13.5px;line-height:1.6;color:var(--ink2)">${a.content}</div></div>`).join(''):'<p class="hint">目前沒有公告</p>'}</div></div>
+    <div class="panel" style="display:grid;grid-template-rows:auto 1fr"><div class="ph"><h3>📋 追蹤事項 Tracking</h3><span style="display:flex;gap:6px">${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addTracking()">+ 新增</button>':''}<button class="btn btn-def btn-sm" data-act="tab" data-k="tracking">全部 →</button></span></div>
+      <div style="max-height:280px;overflow:auto">${state.trk.map(t=>{const odT=t.status!=='done'&&t.deadline&&t.deadline<today();return `<div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${t.status==='done'?'text-decoration:line-through;opacity:.6':''}">${esc(t.item)}</div><div class="hint" style="font-size:11.5px">${esc((t.assignees||[]).join(', '))} · <span style="color:${odT?'var(--open)':'inherit'}">${esc(t.deadline||'')}${odT?' 逾期':''}</span></div></div>${t.status==='done'?'<span class="st c">完成</span>':t.status==='in-progress'?'<span class="st" style="color:var(--obs);background:#e3edfb">進行中</span>':'<span class="st o">待辦</span>'}</div>`;}).join('')}</div></div>
+  </section>
+  ${sheetLoaded&&kpi.monthlyManpower.length?`<section class="panel"><div class="ph"><h3>👷 台中 / 通霄 月出工人次</h3><span class="hint">Monthly manpower by site</span></div><div class="chartbox" style="--h:230px"><canvas id="locMpChart"></canvas></div>
+    <div class="sx" style="margin-top:10px"><table class="tbl"><thead><tr><th>月份</th>${kpi.monthlyManpower.map(m=>`<th style="text-align:center">${m.month.substring(2)}</th>`).join('')}</tr></thead><tbody>
+    <tr><td style="font-weight:600;color:var(--acc)">台中 Taichung</td>${kpi.monthlyManpower.map(m=>`<td class="num" style="text-align:center">${fmt(m.taichung)}</td>`).join('')}</tr>
+    <tr><td style="font-weight:600;color:var(--min)">通霄 Tongxiao</td>${kpi.monthlyManpower.map(m=>`<td class="num" style="text-align:center">${fmt(m.tongxiao)}</td>`).join('')}</tr></tbody></table></div></section>`:''}
+  <footer class="ft"><span>NMDC Energy — Tongxiao Power Plant Phase II · Safety E-System</span><span>資料來源：Google Sheet（SOC / TPC NCR / Gov / NMDC NCR / NMDC Penalty / manpower）</span></footer>`;
+  if(sheetLoaded&&kpi.monthlyManpower.length) mkChart('locMpChart',{type:'bar',data:{labels:kpi.monthlyManpower.map(m=>m.month),datasets:[
+    {label:'台中 Taichung',data:kpi.monthlyManpower.map(m=>m.taichung),backgroundColor:'#0a6a82',borderRadius:3},
+    {label:'通霄 Tongxiao',data:kpi.monthlyManpower.map(m=>m.tongxiao),backgroundColor:'#e08a00',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#e6ecef'}}},plugins:{legend:{position:'top',align:'end'}}}});
+}
+
+// ── 2. Insights ─────────────────────────────────────────────────────
+function renderInsights(){
+  const el=$id('page-insights');
+  if(!sheetLoaded){ el.innerHTML=loadingBlock(); return; }
+  const f=getF(), L=scope(f), S=stat(L), T=today();
+  const bySrc=SRC_ALL.filter(s=>f.src.includes(s)).map(s=>({s,...stat(L.filter(d=>d.source===s))})).filter(x=>x.cnt);
+  const odL=L.filter(isOD).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+  const byC=[...groupBy(L,d=>d.subcontractor)].map(([n,l])=>({n,...stat(l)})).sort((a,b)=>b.o-a.o||b.cnt-a.cnt);
+  const top3=byC.slice(0,3), top3o=top3.reduce((a,x)=>a+x.o,0);
+  const byH=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,l,...stat(l)})).sort((a,b)=>b.cnt-a.cnt);
+  const months=[...new Set(L.map(d=>(d.date||'').slice(0,7)).filter(Boolean))].sort();
+  const curM=today().slice(0,7), full=months.filter(m=>m<curM), m1=full[full.length-1], m0=full[full.length-2];
+  const inM=(l,m)=>l.filter(d=>(d.date||'').startsWith(m)).length;
+  const h0=byH[0], h0m1=h0&&m1?inM(h0.l,m1):0, h0m0=h0&&m0?inM(h0.l,m0):0;
+  const act=L.filter(d=>d.defectCategory==='Action'), actO=act.filter(d=>!d.solved).length;
+  const lsr=L.filter(d=>d.lsr).length;
+  const zero=byC.filter(x=>x.cnt>=3&&x.c===0);
+  const tot1=m1?inM(L,m1):0, tot0=m0?inM(L,m0):0;
+  const chg=(a,b)=>b?((a-b)/b*100):0;
+  const tk=(n,c,eb,title,body,focus,fig,figL,k)=>`<article class="tk" style="--c:${c}"><span class="tk-n">${String(n).padStart(2,'0')}</span><div><div class="eb">${eb}</div><h3>${title}</h3>${body}${focus?`<div class="focus">${focus}</div>`:''}${k?`<div style="margin-top:12px"><button type="button" class="pillbtn" data-act="${k[0]}" data-k="${esc(k[1])}">${k[2]} ${ARROW}</button></div>`:''}</div><div class="tk-fig"><span class="cu">${fig}</span><small>${figL}</small></div></article>`;
+  const T4=[
+    tk(1,'var(--ink)','整體表現 Overall position（含 NMDC NCR）','結案率 '+(S.cl>=95?'達標':S.cl>=80?'接近目標':'低於目標'),
+      `<ul><li><b>${fmt(S.c)} / ${fmt(S.cnt)}</b> 項缺失已結案（${S.cl.toFixed(1)}%）</li>${bySrc.map(x=>`<li>${SRC_LBL[x.s]}：${x.c}/${x.cnt} 已結（<b style="color:${stCol(x.cl)}">${x.cl.toFixed(1)}%</b>）</li>`).join('')}</ul>`,
+      S.cl<95?`距 95% 目標尚差 <b>${Math.max(0,Math.ceil(S.cnt*0.95-S.c))}</b> 項需結案。`:'維持現行追蹤節奏。',S.cl.toFixed(0)+'%','整體結案率',['go','dashboard','績效儀表板']),
+    tk(2,'var(--maj)','優先處理 Priority','逾期未改善',
+      `<ul><li>目前有 <b>${odL.length}</b> 項超過改善期限（未結 ${S.o} 項中的 ${pct(odL.length,S.o,0)}%）</li>${SRC_ALL.map(s=>{const n=odL.filter(d=>d.source===s).length;return n?`<li>${SRC_LBL[s]}：<b>${n}</b> 項逾期</li>`:''}).join('')}${odL[0]?`<li>最久：${esc(odL[0].subcontractor||'—')} · ${esc(odL[0].category||odL[0].description||'').slice(0,28)}，逾期 <b>${daysBetween(odL[0].dueDate,T)}</b> 天</li>`:''}</ul>`,
+      odL.length?'建議於週會逐項確認改善證據，並對逾期 &gt; 14 天者發函催辦。':'目前沒有逾期項目。',odL.length,'項逾期',['odall','1','查看逾期明細']),
+    tk(3,'var(--open)','承攬商 Contractors','未結案集中度',
+      `<ul><li>前三大承攬商合計 <b>${top3o}</b> 項未結，占全部未結 <b>${pct(top3o,S.o,0)}%</b></li>${top3.map(x=>`<li>${esc(x.n)}：未結 <b>${x.o}</b>${x.od?`（逾期 ${x.od}）`:''} · 結案率 ${x.cl.toFixed(0)}%</li>`).join('')}${zero.length?`<li><b>${zero.length}</b> 家承攬商有 3 項以上缺失但尚未結案任何一項</li>`:''}</ul>`,
+      top3[0]?`優先與 <b>${esc(top3[0].n)}</b> 召開改善會議，訂定結案時程。`:'',pct(top3o,S.o,0)+'%','集中於前三家',['tab','contractors','承攬商分析']),
+    tk(4,'var(--min)','危害趨勢 Hazards','主要危害種類',
+      `<ul>${byH.slice(0,3).map((x,i)=>`<li>${i+1}. ${esc(x.n)}：<b>${x.l.length}</b> 項（${pct(x.l.length,S.cnt,0)}%）</li>`).join('')}${h0&&m0?`<li>「${esc(short(h0.n))}」${m1} ${h0m1} 項，${m0} ${h0m0} 項（${h0m1>=h0m0?'+':''}${chg(h0m1,h0m0).toFixed(0)}%）</li>`:''}<li>不安全行為 ${act.length} 項（未結 ${actO}）${lsr?` · 違反保命原則 <b>${lsr}</b> 項`:''}</li></ul>`,
+      h0?`針對「${esc(h0.n)}」安排專項 TBM 宣導與現場稽核。`:'',h0?h0.l.length:0,h0?esc(short(h0.n))+' 件數':'',h0?['gohaz',h0.n,'查看此危害明細']:null)
+  ];
+  const odTxt=odL.length?`其中 <b>${odL.length}</b> 項已逾期，`:'';
+  el.innerHTML=`${fbar()}
+  <div class="tks">${T4.join('')}</div>
+  <section class="exec" aria-label="Executive summary"><span class="exec-eb">EXECUTIVE SUMMARY 管理摘要</span>
+    <p class="exec-h">${esc(f.start)} 至 ${esc(f.end)} 期間共紀錄 ${fmt(S.cnt)} 項缺失，整體結案率 ${S.cl.toFixed(1)}%${S.cl>=95?'，已達 95% 目標。':'，仍低於 95% 目標。'}</p>
+    <p>目前尚有 <b>${fmt(S.o)}</b> 項未結案，${odTxt}未結案集中在 ${top3.map(x=>esc(short(x.n))).join('、')||'—'}（合計 ${pct(top3o,S.o,0)}%）。${h0?`最常見的危害種類為「${esc(h0.n)}」，占 ${pct(h0.l.length,S.cnt,0)}%`:''}${m0?`；最近一個完整月份（${m1}）新增 ${tot1} 項，較前一月${tot1>=tot0?'增加':'減少'} ${Math.abs(chg(tot1,tot0)).toFixed(0)}%。`:'。'}</p>
+    <p><b>建議：</b>① 逾期項目逐項追蹤並設定結案期限；② 與未結最多的承攬商召開改善會議；③ 針對主要危害種類安排專項宣導與稽核，並持續以 SOC 觀察驗證改善成效。</p></section>
+  <section class="panel"><div class="ph"><h3>每月新增 vs. 結案</h3><span class="hint">依開單月份；已結案以目前狀態計</span></div><div class="chartbox" style="--h:260px"><canvas id="insMonthChart"></canvas></div></section>`;
+  const mm=months.slice(-12);
+  mkChart('insMonthChart',{type:'bar',data:{labels:mm,datasets:[
+    {label:'已結案',data:mm.map(m=>L.filter(d=>d.solved&&(d.date||'').startsWith(m)).length),backgroundColor:'#1b7a55',borderRadius:3,stack:'s'},
+    {label:'未結案',data:mm.map(m=>L.filter(d=>!d.solved&&(d.date||'').startsWith(m)).length),backgroundColor:'#d4502b',borderRadius:3,stack:'s'}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:'#e6ecef'}}},plugins:{legend:{position:'top',align:'end'}}}});
+  readAlong();
+}
+
+// ── 3. Dashboard ────────────────────────────────────────────────────
+function toggleSrc(s){ if(srcSel.has(s)) srcSel.delete(s); else srcSel.add(s); rerender(); }
+function toggleHazTotal(){ hazTotal=!hazTotal; rerender(); }
+function toggleHazCatIdx(i){ const n=_lastHaz.cats[i]&&_lastHaz.cats[i].name; if(!n) return; if(hazSel.has(n)) hazSel.delete(n); else hazSel.add(n); rerender(); }
+function hazAll(){ hazTotal=false; hazSel=new Set(_lastHaz.cats.map(c=>c.name)); rerender(); }
+function hazNone(){ hazSel=new Set(); hazTotal=true; rerender(); }
+function renderDashboard(){
+  const el=$id('page-dashboard');
+  if(!sheetLoaded){ el.innerHTML=loadingBlock(); return; }
+  const f=getF(), kpi=calcKPI(f.start,f.end,f.src,f.sub,f.loc,'All'), s=kpi.summary, L=scope(f);
+  _lastHaz=kpi.hazardTrend||{months:[],total:[],cats:[]};
+  const byH=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,l,...stat(l),cond:l.filter(d=>d.defectCategory==='Condition').length,act:l.filter(d=>d.defectCategory==='Action').length})).sort((a,b)=>b.cnt-a.cnt);
+  _lastCat={cats:byH.map(x=>({name:x.n,value:x.l.length})),sources:f.src,start:f.start,end:f.end};
+  const N=byH.reduce((a,x)=>a+x.l.length,0), hmax=byH.length?byH[0].l.length:1;
+  const lim=_catTopN==='all'?byH.length:(parseInt(_catTopN)||10), shH=UI.more.haz?byH:byH.slice(0,lim);
+  const tc=L.filter(d=>d.defectCategory==='Condition'), ta=L.filter(d=>d.defectCategory==='Action');
+  const has=s=>f.src.includes(s);
+  el.innerHTML=`${fbar()}
+  <p class="note">ℹ️「缺失統計／結案率」沿用原定義，僅涵蓋 <b>SOC · TPC NCR · 政府機關</b>；危害種類、承攬商與明細另含 <b>NMDC NCR</b>（同一改善單編號計 1 筆）。NMDC 罰款獨立統計於下方。</p>
+  ${kstrip([
+    {l:'SOC 缺失',v:fmt(s.totalSOC),s:`結案率 ${s.socClosure.toFixed(1)}%`,kc:SRC_C.SOC,act:has('SOC')?'src':null,k:'SOC'},
+    {l:'TPC 缺失',v:fmt(s.totalNCR),s:`結案率 ${s.tpcClosure.toFixed(1)}%`,kc:SRC_C['TPC NCR'],act:has('TPC NCR')?'src':null,k:'TPC NCR'},
+    {l:'政府機關',v:fmt(s.totalGov||0),s:'Gov inspections',kc:SRC_C.Gov,act:has('Gov')?'src':null,k:'Gov'},
+    {l:'總缺失',v:fmt(s.totalDefects),s:'SOC + TPC + Gov',kc:'var(--open)'},
+    {l:'優點',v:fmt(s.positives),s:'Good practice',kc:'var(--closed)',c:'var(--closed)'},
+    {l:'結案率',v:s.closureRate.toFixed(1)+'%',s:`${fmt(s.totalDefects-(s.conditionOpen+s.actionOpen)>=0?Math.round(s.totalDefects*s.closureRate/100):0)} / ${fmt(s.totalDefects)} 已結`,kc:stCol(s.closureRate),m:s.closureRate,mc:stCol(s.closureRate)}
+  ],'Deficiency totals')}
+  <section class="g2s">
+    <div class="panel"><div class="ph"><h3>結案率 Closure</h3><span class="hint">點選圓環查看未結案明細</span></div>
+      <div class="rings">${ring(s.socClosure,stCol(s.socClosure),'SOC',`${s.totalSOC} 項`,'srco','SOC',0)}${ring(s.tpcClosure,stCol(s.tpcClosure),'TPC NCR',`${s.totalNCR} 項`,'srco','TPC NCR',1)}${ring(s.nmdcNcrClosure||0,stCol(s.nmdcNcrClosure||0),'NMDC NCR',`${s.nmdcNcrTotal||0} 張`,'srco','NMDC NCR',2)}</div></div>
+    <div class="panel"><div class="ph"><h3>缺失改善追蹤</h3><span class="hint">不安全條件 / 不安全行為 · 依篩選範圍</span></div>
+      <div class="tiles t2">${[['Condition','open','條件 · 未結',C_COND,tc.filter(d=>!d.solved).length,tc.filter(isOD).length],['Condition','closed','條件 · 已結','var(--closed)',tc.filter(d=>d.solved).length,0],['Action','open','行為 · 未結',C_ACT,ta.filter(d=>!d.solved).length,ta.filter(isOD).length],['Action','closed','行為 · 已結','var(--closed)',ta.filter(d=>d.solved).length,0]].map(x=>{const k=x[0]+'|'+x[1];return `<button type="button" class="tile mag${UI.sel.dc===k?' sel':''}" style="--c:${x[3]}" data-act="dc" data-k="${k}"><span class="l">${x[2]}</span><span class="n num">${fmt(x[4])}</span><span class="s">${x[5]?`<span class="od">${x[5]} 逾期</span>`:'&nbsp;'}</span></button>`;}).join('')}</div></div>
+  </section>
+  <section class="panel"><div class="ph"><h3>落後指標 Lagging Indicators (OSHA)</h3><span class="hint">每 200,000 工時（FAR 為每 1 億工時）· 工時 = 人次 × 8</span></div>
+    ${kstrip([
+      {l:'TRIR',v:s.trir.toFixed(2),s:`Recordable ${s.rec}`,kc:'var(--obs)'},
+      {l:'LTIR',v:s.ltir.toFixed(2),s:`LTI ${s.lti}`,kc:'var(--maj)'},
+      {l:'MTC 率',v:s.mtcRate.toFixed(2),s:`Medical ${s.mtc||0}`,kc:'var(--closed)'},
+      {l:'嚴重率 Severity',v:s.severityRate.toFixed(2),s:`Lost days ${s.lost}`,kc:'var(--min)'},
+      {l:'近失率 Near Miss',v:s.nearMissRate.toFixed(2),s:`Near miss ${s.nm}`,kc:'var(--ofi)'},
+      {l:'FAR',v:s.far.toFixed(2),s:`Fatalities ${s.fat}`,kc:'var(--acc)'},
+      {l:'累計人次',v:s.totalPeople?fmt(s.totalPeople):'—',s:'Manpower',kc:'var(--ink2)'},
+      {l:'累計工時',v:s.totalHours?fmt(s.totalHours):'—',s:'Man-hours',kc:'var(--ink2)'}
+    ],'Lagging indicators')}
+    <div class="legend" style="margin-top:10px;gap:6px 22px"><span>TPC 罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.penaltyAmount||0)}</b></span><span>政府機關罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.govPenalty||0)}</b></span><span>違反保命原則 (SOC) <b class="num">${s.lsrViolations}</b></span></div></section>
+  <section class="g2">
+    <div class="panel"><div class="ph"><h3>危害種類排名</h3><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select onchange="_catTopN=this.value;UI.more.haz=false;rerender()" style="padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px">${['10','15','20','all'].map(v=>`<option value="${v}"${_catTopN===v?' selected':''}>${v==='all'?'全部':'Top '+v}</option>`).join('')}</select><button class="btn btn-def btn-sm" onclick="downloadCatChartHi()">⬇ 簡報圖</button></span></div>
+      ${legend([['不安全條件',C_COND],['不安全行為',C_ACT],['其他',C_OTH]])}<div style="height:8px"></div>
+      ${byH.length?vbars(shH.map(x=>({label:x.n,segs:[[x.cond,C_COND,'條件 '+x.cond],[x.act,C_ACT,'行為 '+x.act],[x.l.length-x.cond-x.act,C_OTH,'其他 '+(x.l.length-x.cond-x.act)]],val:`<b>${x.l.length}</b> · ${pct(x.l.length,N,0)}%`,act:'haz',k:x.n,sel:UI.sel.haz===x.n})),hmax,{lw:'200px',vw:'86px'}):'<p class="empty">無資料</p>'}
+      ${byH.length>lim&&_catTopN!=='all'?moreBtn('haz',byH.length,lim):''}</div>
+    <div class="panel"><div class="ph"><h3>月度趨勢</h3><span class="hint">SOC vs. NCR（TPC + 政府機關）</span></div><div class="chartbox" style="--h:${Math.max(300,Math.min(shH.length,20)*27)}px"><canvas id="trendCanvas"></canvas></div></div>
+  </section>
+  <section class="panel"><div class="ph"><h3>危害種類每月走勢</h3><span class="hint">選「總體」或單選 / 複選各危害種類</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px"><button type="button" class="chip${hazTotal?' on':''}" onclick="toggleHazTotal()"><i class="dot" style="background:#0e1c26"></i>總體</button><span style="width:1px;height:18px;background:var(--line);margin:0 4px"></span>
+      ${_lastHaz.cats.map((c,i)=>{const on=hazSel.has(c.name);return `<button type="button" class="chip${on?' on':''}" onclick="toggleHazCatIdx(${i})"><i class="dot" style="background:${PAL[i%PAL.length]}"></i>${esc(c.name)}</button>`;}).join('')}
+      ${_lastHaz.cats.length?`<button type="button" class="more" onclick="hazAll()">全選</button><button type="button" class="more" onclick="hazNone()">清除</button>`:''}</div>
+    <div class="chartbox" style="--h:300px"><canvas id="hazTrendCanvas"></canvas></div></section>
+  <section class="panel" style="border-top:5px solid var(--nmdc)"><div class="ph"><h3>🏢 NMDC 內部開立 (Penalty &amp; NCR)</h3><span class="hint">NMDC 對承攬商開立 · 獨立統計 · 依日期／區域／承攬商</span></div>
+    ${kstrip([
+      {l:'NMDC 罰款件數',v:fmt(s.nmdcPenTotal||0),s:s.nmdcPenRevoked?`含 ${s.nmdcPenRevoked} 筆已撤銷`:'無撤銷',kc:'var(--min)'},
+      {l:'NMDC 罰款金額',v:'NT$'+fmt(s.nmdcPenAmount||0),s:`含撤銷共 NT$${fmt(s.nmdcPenAmountAll||0)}`,kc:'var(--maj)',c:'var(--maj)'},
+      {l:'NMDC NCR 張數',v:fmt(s.nmdcNcrTotal||0),s:'同一改善單編號計 1 筆',kc:'var(--nmdc)',act:has('NMDC NCR')?'src':null,k:'NMDC NCR'},
+      {l:'NMDC NCR 未結',v:fmt(s.nmdcNcrOpen||0),s:`已結 ${s.nmdcNcrClosed||0}`,kc:'var(--open)',c:'var(--open)',act:has('NMDC NCR')?'srco':null,k:'NMDC NCR'},
+      {l:'NMDC NCR 結案率',v:(s.nmdcNcrClosure||0).toFixed(1)+'%',kc:stCol(s.nmdcNcrClosure||0),m:s.nmdcNcrClosure||0,mc:stCol(s.nmdcNcrClosure||0)}
+    ],'NMDC internal')}
+    <div class="ph" style="margin:16px 0 8px"><h3 style="font-size:14px">NMDC 罰款明細 (${(kpi.nmdcPenList||[]).length})</h3><span class="hint">NCR 明細請見「缺失管理」</span></div>
+    <div class="sx" style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px"><table class="tbl"><thead><tr><th>編號</th><th>日期</th><th>承攬商</th><th>違規事實</th><th style="text-align:right">金額</th></tr></thead><tbody>${(kpi.nmdcPenList||[]).length?kpi.nmdcPenList.map(d=>`<tr style="${d.revoked?'opacity:.5':''}"><td class="ref" style="color:var(--amber)">${esc(d.penaltyNo||'-')}${d.revoked?' <span class="hint">(撤銷)</span>':''}</td><td class="ref">${esc(d.date||'-')}</td><td style="font-weight:600;white-space:nowrap">${esc(d.subcontractor||'-')}</td><td style="min-width:280px">${esc(d.description||'-')}</td><td class="num" style="text-align:right;font-family:var(--mono);color:${d.revoked?'var(--mut)':'var(--maj)'};text-decoration:${d.revoked?'line-through':'none'}">${d.penaltyAmount?'NT$'+fmt(d.penaltyAmount):'-'}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--mut)">無資料</td></tr>'}</tbody></table></div></section>
+  ${detHTML()}`;
+
+  mkChart('trendCanvas',{type:'line',data:{labels:kpi.monthly.length?kpi.monthly.map(m=>m.m):['無資料'],datasets:[
+    {label:'SOC',data:kpi.monthly.map(m=>m.soc),borderColor:'#0a6a82',backgroundColor:'rgba(10,106,130,.12)',fill:true,borderWidth:2.2,tension:.35,pointRadius:2.5},
+    {label:'NCR (TPC+Gov)',data:kpi.monthly.map(m=>m.ncr),borderColor:'#7c5cc4',backgroundColor:'rgba(124,92,196,.10)',fill:true,borderWidth:2.2,tension:.35,pointRadius:2.5}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#e6ecef'}}}}});
+  const ds=[]; if(hazTotal) ds.push({label:'總體',data:_lastHaz.total,borderColor:'#0e1c26',backgroundColor:'#0e1c26',borderWidth:2.6,tension:.3,pointRadius:2});
+  _lastHaz.cats.forEach((c,i)=>{ if(hazSel.has(c.name)){ const col=PAL[i%PAL.length]; ds.push({label:c.name,data:c.data,borderColor:col,backgroundColor:col,borderWidth:2,tension:.3,pointRadius:2}); } });
+  mkChart('hazTrendCanvas',{type:'line',data:{labels:_lastHaz.months,datasets:ds.length?ds:[{label:'（未選擇）',data:_lastHaz.months.map(()=>null),borderColor:'#d9e1e6'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{boxWidth:12}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#e6ecef'}}}}});
+}
+
+// ── 4. Contractors ──────────────────────────────────────────────────
+function renderContractors(){
+  const el=$id('page-contractors');
+  if(!sheetLoaded){ el.innerHTML=loadingBlock(); return; }
+  const f=getF(), L=scope(f), S=stat(L), kpi=calcKPI(f.start,f.end,f.src,f.sub,f.loc,'All');
+  const C=[...groupBy(L,d=>d.subcontractor)].map(([n,l])=>({n,l,...stat(l),cond:l.filter(d=>d.defectCategory==='Condition').length,act:l.filter(d=>d.defectCategory==='Action').length})).sort((a,b)=>b.cnt-a.cnt);
+  C.forEach(x=>{ x.sc=x.o+2*x.od; });
+  const cmax=C.length?Math.max(...C.map(x=>x.cnt)):1, limC=12, shC=UI.more.cb?C:C.slice(0,limC);
+  // heatmap: contractor × top hazard types
+  const H=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,v:l.length})).sort((a,b)=>b.v-a.v), topH=H.slice(0,8).map(x=>x.n);
+  const shR=UI.more.hm?C:C.slice(0,limC); let mx=1; shR.forEach(r=>topH.forEach(h=>{ mx=Math.max(mx,r.l.filter(d=>d.category===h).length); }));
+  const cell=(r,h)=>{ const l=h==='__o'?r.l.filter(d=>!topH.includes(d.category)):r.l.filter(d=>d.category===h), n=l.length;
+    if(!n) return '<td class="c" style="background:var(--sf2)"></td>';
+    const t=Math.min(1,n/mx), Lc=95-t*47, k=r.n+'\u0001'+h, sel=UI.sel.cell===k;
+    return `<td class="c" style="background:oklch(${Lc.toFixed(1)}% ${(0.04+t*0.12).toFixed(3)} ${(200-t*10).toFixed(0)});color:${Lc<62?'#fff':'var(--ink)'}"><button type="button" class="${sel?'sel':''}" data-act="cell" data-k="${esc(k)}" data-tip="${esc(r.n)} · ${esc(h==='__o'?'其他':h)}：${n} 項（未結 ${l.filter(d=>!d.solved).length}）"><b>${n}</b></button></td>`; };
+  // priority matrix
+  const P=C.filter(x=>x.cnt>=3), avgC=S.cl, thS=P.length?P.reduce((a,x)=>a+x.sc,0)/P.length:0, mxS=Math.max(1,...P.map(x=>x.sc)), mxN=Math.max(1,...P.map(x=>x.cnt));
+  const x0=P.length?Math.max(0,Math.floor(Math.min(...P.map(x=>x.cl),avgC)/10)*10-10):0, VW=820,VH=430,pl=52,pr=86,pt=38,pb=70, X=c=>pl+18+(VW-pl-pr-36)*(c-x0)/(100-x0), Y=s=>pt+20+(VH-pt-pb-30)*(1-s/mxS);
+  const q=P.filter(x=>x.cl<avgC&&x.sc>=thS), selB=UI.sel.bub;
+  const step=(()=>{const raw=mxS/6,mg=Math.pow(10,Math.floor(Math.log10(raw||1)));return [1,2,2.5,5,10].map(k=>k*mg).find(k=>k>=raw)||1;})(), yt=[]; for(let v=0;v<=mxS+1e-9;v+=step) yt.push(v);
+  const svg=`<svg viewBox="0 0 ${VW} ${VH}" width="100%" style="display:block;max-width:${VW}px" role="img" aria-label="Priority matrix">
+    <rect x="${pl}" y="${pt}" width="${(X(avgC)-pl).toFixed(1)}" height="${(Y(thS)-pt).toFixed(1)}" fill="#fbe8e1"/>
+    ${yt.map(v=>`<line x1="${pl}" x2="${VW-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#e6ecef"/><text x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#647587" font-family="IBM Plex Mono,monospace">${+v.toFixed(1)}</text>`).join('')}
+    ${[0,1,2,3,4,5].map(i=>Math.round(x0+(100-x0)*i/5)).map(v=>`<text x="${X(v).toFixed(1)}" y="${VH-pb+18}" text-anchor="middle" font-size="11" fill="#647587" font-family="IBM Plex Mono,monospace">${v}%</text>`).join('')}
+    <line x1="${X(avgC).toFixed(1)}" x2="${X(avgC).toFixed(1)}" y1="${pt}" y2="${VH-pb}" stroke="#9aa8b3" stroke-dasharray="4 4"/>
+    <line x1="${pl}" x2="${VW-pr}" y1="${Y(thS).toFixed(1)}" y2="${Y(thS).toFixed(1)}" stroke="#9aa8b3" stroke-dasharray="4 4"/>
+    <rect x="${pl}" y="${pt}" width="${VW-pl-pr}" height="${VH-pt-pb}" fill="none" stroke="#c9d3da"/>
+    <text x="${pl}" y="${pt-12}" font-size="12" font-weight="700" fill="#a33a1c">立即處理 ACT NOW · 未結多、結案慢</text>
+    <text x="${VW-pr}" y="${pt-12}" text-anchor="end" font-size="12" font-weight="700" fill="#647587">加強督導 ESCALATE · 未結多、持續結案</text>
+    <text x="${pl}" y="${VH-pb+38}" font-size="12" font-weight="700" fill="#647587">持續追蹤 FOLLOW UP</text>
+    <text x="${VW-pr}" y="${VH-pb+38}" text-anchor="end" font-size="12" font-weight="700" fill="#1b7a55">表現良好 ON TRACK</text>
+    <text x="${(pl+VW-pr)/2}" y="${VH-6}" text-anchor="middle" font-size="12" fill="#3f5160">結案率 Closure % · 虛線 = 平均 ${avgC.toFixed(0)}%</text>
+    <text transform="translate(13 ${(pt+VH-pb)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#3f5160">優先分數 Score</text>
+    ${P.slice().sort((a,b)=>b.cnt-a.cnt).map((x,i)=>{const cx=X(x.cl),cy=Y(x.sc),r=6+16*Math.sqrt(x.cnt/mxN),an=x.cl<avgC&&x.sc>=thS,on=selB===x.n;
+      return `${an?`<circle class="bub-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#b3261e" stroke-width="2" style="animation-delay:${(i%5)*.3}s"/>`:''}<circle class="bub" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${an?'#d4502b':'#0a6a82'}" fill-opacity="${selB&&!on?0.25:0.78}" stroke="${on?'#0e1c26':'#fff'}" stroke-width="${on?2.5:1.2}" data-act="bub" data-k="${esc(x.n)}" data-tip="${esc(x.n)}｜分數 ${x.sc} · 未結 ${x.o}（逾期 ${x.od}）· 結案率 ${x.cl.toFixed(0)}% · 共 ${x.cnt} 項" style="animation-delay:${(i*0.05).toFixed(2)}s"/>${x.sc>0||on?`<text x="${(cx+r+4).toFixed(1)}" y="${(cy+4).toFixed(1)}" font-size="11.5" font-weight="600" fill="#0e1c26" style="pointer-events:none">${esc(short(x.n))}</text>`:''}`;}).join('')}
+  </svg>`;
+  const pos=kpi.positiveRank||[], pmax=pos.length?pos[0].count:1;
+  el.innerHTML=`${fbar()}
+  ${kstrip([
+    {l:'承攬商數',v:C.length,s:'於篩選範圍內有缺失',kc:'var(--acc)'},
+    {l:'缺失總數',v:fmt(S.cnt),s:`含 NMDC NCR`,kc:'var(--ink2)'},
+    {l:'未結案',v:fmt(S.o),s:`${pct(S.o,S.cnt,0)}% of total`,kc:'var(--open)',c:'var(--open)'},
+    {l:'逾期',v:fmt(S.od),s:'超過改善期限',kc:'var(--maj)',c:S.od?'var(--maj)':'var(--closed)',act:'odall',k:'1'},
+    {l:'需立即處理',v:q.length,s:'位於 ACT NOW 象限',kc:'#b3261e',c:'#b3261e'},
+    {l:'整體結案率',v:S.cl.toFixed(1)+'%',kc:stCol(S.cl),m:S.cl,mc:stCol(S.cl)}
+  ],'Contractor totals')}
+  <section class="g2">
+    <div class="panel"><div class="ph"><h3>各承攬商缺失</h3>${legend([['逾期','var(--maj)'],['未結','var(--open)'],['已結','var(--closed)']])}</div>
+      ${C.length?vbars(shC.map(x=>({label:x.n,segs:[[x.od,'var(--maj)','逾期 '+x.od],[x.o-x.od,'var(--open)','未結 '+(x.o-x.od)],[x.c,'var(--closed)','已結 '+x.c]],val:`<b>${x.cnt}</b> · ${x.o} 未結`,act:'sub',k:x.n,sel:UI.sel.sub===x.n})),cmax,{lw:'190px',vw:'104px'}):'<p class="empty">無資料</p>'}${moreBtn('cb',C.length,limC)}</div>
+    <div class="panel"><div class="ph"><h3>🌟 優點排名 Good practice</h3>${legend([['SOC','#0a6a82'],['TPC / Gov','#7c5cc4']])}</div>
+      ${pos.length?vbars(pos.slice(0,12).map(x=>({label:x.name,segs:[[x.soc,'#0a6a82','SOC '+x.soc],[x.tpc,'#7c5cc4','TPC/Gov '+x.tpc]],val:`<b>${x.count}</b>`})),pmax,{lw:'190px',vw:'60px'}):'<p class="empty">無優點紀錄</p>'}</div>
+  </section>
+  <section class="panel"><div class="ph"><h3>承攬商 × 危害種類 熱圖</h3><span class="hint">顏色越深代表件數越多 · 點選格子查看明細</span></div>
+    ${C.length?`<div class="sx"><table class="hm"><thead><tr><th class="rl">承攬商</th>${topH.map(h=>`<th title="${esc(h)}">${esc(h)}</th>`).join('')}<th>其他</th><th class="tot">合計</th></tr></thead><tbody>${shR.map(r=>`<tr><td class="rl" title="${esc(r.n)}">${esc(r.n)}</td>${topH.map(h=>cell(r,h)).join('')}${cell(r,'__o')}<td class="tot" style="font-weight:600">${r.cnt}</td></tr>`).join('')}</tbody></table></div>${moreBtn('hm',C.length,limC)}`:'<p class="empty">無資料</p>'}</section>
+  <section class="panel"><div class="ph"><h3>優先處理矩陣 Priority matrix</h3><span class="hint">缺失 ≥ 3 項的承攬商 · 點選氣泡查看未結明細</span></div>
+    <div class="pmx"><div class="sx">${P.length?svg:'<p class="empty">無足夠資料</p>'}</div><aside class="pmx-key"><div><b>優先分數</b><p>未結項數 + 逾期項數 × 2</p></div><div><b>無標籤氣泡</b><p>分數 0（已全數結案），滑鼠移上可看名稱</p></div><div><b>結案率</b><p>已結 ÷ 全部缺失</p></div><div><b>氣泡大小</b><p>缺失總數</p></div><div><b>虛線</b><p>平均結案率 ${avgC.toFixed(0)}% · 平均分數 ${thS.toFixed(1)}</p></div><div><b style="color:#a33a1c">立即處理</b><p>分數高於平均且結案率低於平均（紅色閃爍）</p></div></aside></div>
+    <div class="callout"><b>${q.length}</b> 家承攬商落在「立即處理」象限${q.length?'：'+q.sort((a,b)=>b.sc-a.sc).map(x=>`<b>${esc(x.n)}</b>（${x.o} 未結 / ${x.od} 逾期）`).join('、'):''}。</div></section>
+  <section class="panel"><div class="ph"><h3>承攬商績效表</h3><span class="hint">依優先分數排序 · 點選列查看明細</span></div>
+    <div class="sx"><table class="tbl"><thead><tr><th>#</th><th>承攬商</th><th style="text-align:right">條件</th><th style="text-align:right">行為</th><th style="text-align:right">合計</th><th style="text-align:right">未結</th><th style="text-align:right">逾期</th><th style="min-width:160px">結案率</th><th style="text-align:right">分數</th></tr></thead>
+    <tbody>${C.slice().sort((a,b)=>b.sc-a.sc||b.cnt-a.cnt).map((x,i)=>`<tr style="cursor:pointer" data-act="sub" data-k="${esc(x.n)}"><td class="ref">${i+1}</td><td style="font-weight:600">${esc(x.n)}</td><td class="num" style="text-align:right">${x.cond}</td><td class="num" style="text-align:right">${x.act}</td><td class="num" style="text-align:right;font-weight:700">${x.cnt}</td><td class="num" style="text-align:right;color:var(--open)">${x.o}</td><td class="num" style="text-align:right;color:${x.od?'var(--maj)':'var(--mut)'};font-weight:${x.od?700:400}">${x.od}</td><td><div style="display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center"><span class="num" style="font-weight:600;color:${stCol(x.cl)}">${x.cl.toFixed(0)}%</span>${meter([[x.cl,stCol(x.cl)]])}</div></td><td class="num" style="text-align:right;font-weight:700">${x.sc}</td></tr>`).join('')}</tbody></table></div></section>
+  ${detHTML()}`;
+}
+
+// ── 5. Deficiency register ──────────────────────────────────────────
+function renderDeficiency(){
+  const el=$id('page-deficiency');
+  if(!sheetLoaded){ el.innerHTML=loadingBlock(); return; }
+  const g=gsheetData;
+  const socOpen=g.allData.filter(d=>d.source==='SOC'&&d.type!=='優點'&&!d.solved);
+  const tpcOpen=g.allData.filter(d=>d.source==='TPC NCR'&&d.type!=='優點'&&!d.solved);
+  const govOpen=g.allData.filter(d=>d.source==='Gov'&&d.type!=='優點'&&!d.solved);
+  const nmdcOpen=dedupeNmdcNcr(g.allData.filter(d=>d.source==='NMDC NCR')).filter(d=>!d.solved);
+  const T=[['soc','SOC 未結案',SRC_C.SOC,socOpen],['tpc','TPC NCR 未結案',SRC_C['TPC NCR'],tpcOpen],['gov','政府機關 未結案',SRC_C.Gov,govOpen],['nmdc','NMDC NCR 未結案',SRC_C['NMDC NCR'],nmdcOpen]];
+  const cur=T.find(t=>t[0]===defTab)||T[0];
+  const q=defQ.trim().toLowerCase();
+  const items=q?cur[3].filter(d=>[d.subcontractor,d.location,d.category,d.description,d.ncrNo,d.docNo,d.issuer,d.preparer].some(v=>String(v||'').toLowerCase().includes(q))):cur[3];
+  const sorted=items.slice().sort((a,b)=>(isOD(b)-isOD(a))||(b.date||'').localeCompare(a.date||''));
+  el.innerHTML=`<div class="tiles">${T.map(t=>{const od=t[3].filter(isOD).length;return `<button type="button" class="tile${defTab===t[0]?' sel':''}" style="--c:${t[2]}" onclick="defTab='${t[0]}';renderDeficiency()"><span class="l">${t[1]}</span><span class="n num">${t[3].length}</span><span class="s">${od?`<span class="od">⚠ ${od} 逾期</span>`:'無逾期'}</span></button>`;}).join('')}</div>
+  <section class="det"><div class="det-h"><div><div class="eb">Open register</div><h3>${cur[1]}</h3></div><span class="s">${items.length} 筆${q?`（搜尋「${esc(defQ)}」）`:''} · 逾期優先排序</span>
+    <div style="display:flex;gap:8px;align-items:center"><input id="defSearch" type="search" placeholder="搜尋承攬商、地點、內容…" value="${esc(defQ)}" oninput="defQ=this.value;clearTimeout(window._dq);window._dq=setTimeout(()=>{renderDeficiency();const i=$id('defSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="padding:6px 10px;border-radius:5px;border:1px solid #3a4d5a;background:#14283a;color:#fff;font-size:12.5px;min-width:220px"></div></div>
+    <div class="det-b" style="max-height:none">${defTab==='soc'?renderSOCTable(sorted):defTab==='tpc'?renderTPCTable(sorted):defTab==='nmdc'?renderNmdcNcrTable(sorted):renderGovTable(sorted)}</div></section>`;
+}
+
+// ── chart helper ────────────────────────────────────────────────────
+function mkChart(id,cfg){ const c=$id(id); if(!c||typeof Chart==='undefined') return; if(CH[id]) { try{CH[id].destroy()}catch(e){} } CH[id]=new Chart(c,cfg); }
+// legacy helpers kept for compatibility
+function statCard(icon,label,value,sub,color){ return `<div class="card" style="padding:16px 18px;border-top:4px solid ${color}"><div class="k" style="padding:0;box-shadow:none;animation:none"><span class="l">${icon} ${label}</span><span class="v num">${value}</span>${sub?`<span class="s">${sub}</span>`:''}</div></div>`; }
+function gaugeCard(label,value,max,color){ return ring(max>10?value:value/max*100,color,label,'',null,'',0); }
+
+// ── navigation ──────────────────────────────────────────────────────
+function navCount(id){ if(!sheetLoaded) return 0; if(id==='deficiency'){ const a=gsheetData.allData; return a.filter(d=>['TPC NCR','Gov'].includes(d.source)&&d.type!=='優點'&&isOD(d)).length + dedupeNmdcNcr(a.filter(d=>d.source==='NMDC NCR')).filter(isOD).length; } return 0; }
+function buildNav(){ $id('tabs').innerHTML=NAV.map((n,i)=>{const c=navCount(n.id);return `<button type="button" role="tab" class="tab" aria-selected="${n.id===currentPage}" data-act="tab" data-k="${n.id}"><span class="n">${String(i+1).padStart(2,'0')}</span>${n.label}<span class="en">${n.en}</span>${c?`<span class="cnt" title="逾期項目">${c}</span>`:''}</button>`;}).join(''); }
+function goPage(id){
+  if(!NAV.find(n=>n.id===id)) id='home';
+  if(id!==currentPage){ UI={sel:{},det:null,more:{}}; }
+  currentPage=id;
+  NAV.forEach(n=>{ const el=$id('pg-'+n.id); if(el) el.hidden=n.id!==id; });
+  const vhEl=$id('vh-'+id); if(vhEl) vhEl.innerHTML=vh(id);
+  buildNav(); renderPage(id); enter(); window.scrollTo(0,0);
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+}
+function toggleSidebar(){}
+function updateAdminUI(){ const b=$id('adminBtn'); if(b){ b.classList.toggle('on',isAdmin); b.innerHTML=isAdmin?'🔓 管理員 ON':'🔒 管理員登入'; } const bd=$id('adminBadge'); if(bd) bd.style.display=isAdmin?'inline-block':'none'; }
+function renderPage(id){
+  switch(id){
+    case'home':renderHome();break; case'insights':renderInsights();break; case'dashboard':renderDashboard();break;
+    case'contractors':renderContractors();break; case'deficiency':renderDeficiency();break;
+    case'tools':renderTools();break; case'tracking':renderTracking();break;
+    case'schedule':renderSchedule();break; case'kpiforms':renderKpiForms();break;
+  }
+  if(id===currentPage){ buildNav(); kpiAnim(); }
+}
+
+// ── actions (event delegation, like the reference report) ───────────
+const ACT={
+  tab:k=>goPage(k),
+  st:k=>{ if(UI.det){ UI.det.st=k; rerender(); } },
+  clr:()=>{ UI.sel={}; UI.det=null; rerender(); },
+  more:k=>{ UI.more[k]=!UI.more[k]; rerender(); },
+  xls:()=>exportDet(),
+  rng:k=>{ const r=getDateRange(); FLT.k90=false; if(k==='all'){FLT.start='';FLT.end='';} else if(k==='ytd'){FLT.start=today().slice(0,4)+'-01-01';FLT.end='';} else {const d=new Date(r.end);d.setDate(d.getDate()-90);FLT.start=d.toISOString().slice(0,10);FLT.end='';FLT.k90=true;} rerender(); },
+  srct:k=>{ if(srcSel.has(k)){ if(srcSel.size>1) srcSel.delete(k); } else srcSel.add(k); rerender(); },
+  src:k=>pick({src:k},'來源 · '+(SRC_LBL[k]||k),d=>d.source===k),
+  srco:k=>pick({srco:k},'未結案 · '+(SRC_LBL[k]||k),d=>d.source===k,'open'),
+  haz:k=>pick({haz:k},'危害種類 · '+k,d=>d.category===k),
+  sub:k=>pick({sub:k},'承攬商 · '+k,d=>d.subcontractor===k),
+  bub:k=>pick({bub:k},'未結案 · '+k,d=>d.subcontractor===k,'open'),
+  dc:k=>{ const [c,s]=k.split('|'); pick({dc:k},(c==='Condition'?'不安全條件':'不安全行為')+' · '+(s==='open'?'未結':'已結'),d=>d.defectCategory===c,s); },
+  cell:k=>{ const [c,h]=k.split('\u0001'); pick({cell:k},c+' · '+(h==='__o'?'其他危害':h),h==='__o'?(d=>d.subcontractor===c&&!heatTop().includes(d.category)):(d=>d.subcontractor===c&&d.category===h)); },
+  odall:()=>pick({od:1},'逾期未改善',d=>isOD(d),'od'),
+  gohaz:k=>{ goPage('dashboard'); ACT.haz(k); },
+  go:k=>goPage(k)
+};
+function heatTop(){ const L=scope(getF()); return [...groupBy(L,d=>d.category)].map(([n,l])=>({n,v:l.length})).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.n); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const fn=ACT[b.dataset.act]; if(fn){ e.preventDefault(); fn(b.dataset.k,b); } });
+
+// ── motion: page enter, count-up, read-along, header letters, tooltip ─
+function enter(){ const p=$id('pg-'+currentPage); if(!p) return; p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); clearTimeout(enter.t); enter.t=setTimeout(()=>p.classList.remove('enter'),1800); }
+function kpiAnim(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.page:not([hidden]) .k .v, .page:not([hidden]) .tile .n, .page:not([hidden]) .tk-fig .cu, .page:not([hidden]) .dp b').forEach(el=>{
+    if(el.dataset.anim) return; const t=el.textContent.trim(); const m=t.match(/^([^\d-]*)(-?[\d,]*\.?\d+)(.*)$/); if(!m) return;
+    const raw=m[2].replace(/,/g,''), target=parseFloat(raw); if(!isFinite(target)||target===0) return;
+    const dec=(raw.split('.')[1]||'').length, comma=m[2].includes(',')||target>=10000; el.dataset.anim='1';
+    const t0=performance.now(), D=900;
+    const step=now=>{ const p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3), v=target*e;
+      el.textContent=m[1]+(comma?v.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec))+m[3];
+      if(p<1) requestAnimationFrame(step); else el.textContent=t; };
+    requestAnimationFrame(step);
+  });
+}
+function readAlong(){
+  clearTimeout(readAlong.t); const box=document.querySelector('.page:not([hidden]) .exec'); if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.querySelectorAll('.exec-h, .exec p').forEach(p=>{ const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
+    ns.forEach(n=>{ const parts=n.textContent.split(/(?<=[，。；、：,.;])/); if(!n.textContent.trim()) return; const fr=document.createDocumentFragment(); parts.forEach(s=>{ if(!s) return; const sp=document.createElement('span'); sp.className='rw'; sp.textContent=s; fr.appendChild(sp); }); n.parentNode.replaceChild(fr,n); }); });
+  const W=[...box.querySelectorAll('.rw')]; box.classList.add('ra'); let i=0;
+  const step=()=>{ if(!document.body.contains(box)) return; if(box.matches(':hover')){ readAlong.t=setTimeout(step,300); return; }
+    if(i>=W.length){ readAlong.t=setTimeout(()=>{ W.forEach(w=>w.classList.remove('on','done')); i=0; step(); },2600); return; }
+    if(i>0){ W[i-1].classList.remove('on'); W[i-1].classList.add('done'); } W[i].classList.add('on'); const len=W[i].textContent.length; i++; readAlong.t=setTimeout(step,Math.max(380,len*95)); };
+  readAlong.t=setTimeout(step,1400);
+}
+function headerZoom(){ const h=document.querySelector('.hdr-eb'); if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t=h.textContent; h.setAttribute('aria-label',t); h.innerHTML=[...t].map((c,i)=>c===' '?' ':`<span class="zl" aria-hidden="true" style="--zi:${i};--zd:${(t.length*0.13+2.4).toFixed(2)}s">${c}</span>`).join(''); }
+function initTip(){ const t=document.createElement('div'); t.className='tipbox'; document.body.appendChild(t);
+  document.addEventListener('mousemove',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(!el){ t.style.display='none'; return; } t.textContent=el.getAttribute('data-tip'); t.style.display='block'; const x=Math.min(e.clientX+14,innerWidth-t.offsetWidth-8), y=e.clientY+16+t.offsetHeight>innerHeight?e.clientY-t.offsetHeight-10:e.clientY+16; t.style.left=x+'px'; t.style.top=y+'px'; }); }
+
 document.addEventListener('DOMContentLoaded',()=>{
   loadState();
   if(!state.kpiForms) state.kpiForms = {bsa:[], ptw:[], hip:[], risk:[]};
   ['bsa','ptw','hip','risk'].forEach(t=>{ if(!Array.isArray(state.kpiForms[t])) state.kpiForms[t]=[]; });
+  if(typeof Chart!=='undefined'){ Chart.defaults.font.family='"Public Sans","Noto Sans TC",system-ui,sans-serif'; Chart.defaults.font.size=11; Chart.defaults.color='#3f5160'; Chart.defaults.plugins.legend.labels.boxWidth=12; Chart.defaults.plugins.tooltip.backgroundColor='#0e1c26'; }
   loadKpiFromGas();
-  document.getElementById('todayDate').textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-  buildNav();
-  updateAdminUI();
-  goPage('home');
+  $id('todayDate').textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  headerZoom(); initTip(); updateAdminUI();
+  const h=(location.hash||'').slice(1);
+  goPage(NAV.find(n=>n.id===h)?h:'home');
   loadGoogleSheetData();
 });
+
 </script>
 </body>
 </html>
