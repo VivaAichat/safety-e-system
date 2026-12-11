@@ -351,14 +351,10 @@ footer.ft{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16
 .kpi-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media print{
   body{background:#fff !important}
-  .band,.toast,.modal-overlay,.kpi-noprint,.loading-bar,.tipbox,footer.ft{display:none !important}
-  .wrap{padding:0 !important;max-width:none !important}
-  .page:not(#pg-kpiforms){display:none !important}
-  #pg-kpiforms{display:block !important}
-  .vhwrap{display:none !important}
-  .kpi-doc{box-shadow:none;max-width:none;padding:0;border-radius:0}
-  .kpi-tbl td,.kpi-tbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  @page{size:A4 portrait;margin:6mm}
+  .tabs,.hbtns,.pnav,.fbar,.toast,.modal-overlay,.loading-bar,.tipbox{display:none !important}
+  .wrap{max-width:none !important}
+  .panel,.ocard,.tk,.det,.kpis{break-inside:avoid}
+  @page{size:A4 landscape;margin:8mm}
 }
 .pgc{display:grid;gap:20px;min-width:0}
 .vhwrap:empty{display:none}
@@ -397,7 +393,6 @@ footer.ft{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16
   <section class="page" id="pg-dashboard" hidden><div class="vhwrap" id="vh-dashboard"></div><div class="pgc" id="page-dashboard"></div></section>
   <section class="page" id="pg-contractors" hidden><div class="vhwrap" id="vh-contractors"></div><div class="pgc" id="page-contractors"></div></section>
   <section class="page" id="pg-deficiency" hidden><div class="vhwrap" id="vh-deficiency"></div><div class="pgc" id="page-deficiency"></div></section>
-  <section class="page" id="pg-kpiforms" hidden><div class="vhwrap" id="vh-kpiforms"></div><div class="pgc" id="page-kpiforms"></div></section>
   <section class="page" id="pg-tools" hidden><div class="vhwrap" id="vh-tools"></div><div class="pgc" id="page-tools"></div></section>
 </main>
 <div class="modal-overlay" id="loginModal">
@@ -2038,7 +2033,6 @@ const NAV = [
   {id:"dashboard",label:"績效儀表板",en:"Dashboard"},
   {id:"contractors",label:"承攬商分析",en:"Contractors"},
   {id:"deficiency",label:"缺失管理",en:"Deficiency"},
-  {id:"kpiforms",label:"KPI 表單",en:"Forms"},
   {id:"tools",label:"工具",en:"Tools"}
 ];
 const PAGE_META = {
@@ -2518,7 +2512,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!state.kpiForms) state.kpiForms = {bsa:[], ptw:[], hip:[], risk:[]};
   ['bsa','ptw','hip','risk'].forEach(t=>{ if(!Array.isArray(state.kpiForms[t])) state.kpiForms[t]=[]; });
   if(typeof Chart!=='undefined'){ Chart.defaults.font.family='"Public Sans","Noto Sans TC",system-ui,sans-serif'; Chart.defaults.font.size=11; Chart.defaults.color='#3f5160'; Chart.defaults.plugins.legend.labels.boxWidth=12; Chart.defaults.plugins.tooltip.backgroundColor='#0e1c26'; }
-  loadKpiFromGas();
   $id('todayDate').textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   headerZoom(); initTip(); updateAdminUI();
   const h=(location.hash||'').slice(1);
