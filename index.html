@@ -397,8 +397,6 @@ footer.ft{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16
   <section class="page" id="pg-dashboard" hidden><div class="vhwrap" id="vh-dashboard"></div><div class="pgc" id="page-dashboard"></div></section>
   <section class="page" id="pg-contractors" hidden><div class="vhwrap" id="vh-contractors"></div><div class="pgc" id="page-contractors"></div></section>
   <section class="page" id="pg-deficiency" hidden><div class="vhwrap" id="vh-deficiency"></div><div class="pgc" id="page-deficiency"></div></section>
-  <section class="page" id="pg-tracking" hidden><div class="vhwrap" id="vh-tracking"></div><div class="pgc" id="page-tracking"></div></section>
-  <section class="page" id="pg-schedule" hidden><div class="vhwrap" id="vh-schedule"></div><div class="pgc" id="page-schedule"></div></section>
   <section class="page" id="pg-kpiforms" hidden><div class="vhwrap" id="vh-kpiforms"></div><div class="pgc" id="page-kpiforms"></div></section>
   <section class="page" id="pg-tools" hidden><div class="vhwrap" id="vh-tools"></div><div class="pgc" id="page-tools"></div></section>
 </main>
@@ -2040,8 +2038,6 @@ const NAV = [
   {id:"dashboard",label:"績效儀表板",en:"Dashboard"},
   {id:"contractors",label:"承攬商分析",en:"Contractors"},
   {id:"deficiency",label:"缺失管理",en:"Deficiency"},
-  {id:"tracking",label:"追蹤事項",en:"Tracking"},
-  {id:"schedule",label:"班表",en:"Schedule"},
   {id:"kpiforms",label:"KPI 表單",en:"Forms"},
   {id:"tools",label:"工具",en:"Tools"}
 ];
@@ -2174,7 +2170,6 @@ function renderHome(){
   const oSOC=openBy('SOC'),oTPC=openBy('TPC NCR'),oGov=openBy('Gov');
   const oN=sheetLoaded?dedupeNmdcNcr(all.filter(d=>d.source==='NMDC NCR')).filter(d=>!d.solved):[];
   const openAll=[...oSOC,...oTPC,...oGov], od=[...oTPC,...oGov,...oN].filter(isOD);
-  const pendingTrk=state.trk.filter(t=>t.status!=='done').length;
   const F0={start:range.start,end:range.end,sub:'All',loc:'All',src:SRC_ALL.slice()};
   const L=scope(F0), byC=[...groupBy(L,d=>d.subcontractor)].map(([n,l])=>({n,...stat(l)})).sort((a,b)=>b.o-a.o||b.cnt-a.cnt);
   const byH=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,v:l.length})).sort((a,b)=>b.v-a.v);
@@ -2195,8 +2190,7 @@ function renderHome(){
     {l:'NMDC NCR 未結',v:fmt(oN.length),s:`結案率 ${nmdcCl.toFixed(1)}%`,kc:'var(--nmdc)'},
     {l:'累計人次',v:s.totalPeople?fmt(s.totalPeople):'—',s:'Manpower',kc:'var(--obs)'},
     {l:'安全工時',v:s.totalHours?fmt(s.totalHours):'—',s:'Safe man-hours',kc:'var(--closed)'},
-    {l:'TRIR',v:s.trir.toFixed(2),s:`Recordable ${s.rec} · LTI ${s.lti}`,kc:'var(--acc)'},
-    {l:'追蹤事項',v:fmt(pendingTrk),s:'未完成',kc:'var(--min)',act:'tab',k:'tracking'}
+    {l:'TRIR',v:s.trir.toFixed(2),s:`Recordable ${s.rec} · LTI ${s.lti}`,kc:'var(--acc)'}
   ],'Project totals')}
   ${sheetLoaded&&(od.length||openAll.length)?`<section class="attn" aria-label="Attention"><span class="attn-h"><i class="attn-dot"></i>需要關注 ATTENTION</span><ul>
     ${od.length?`<li><b>${od.length}</b> 項缺失已超過改善期限${odOld?`，最久一筆逾期 <b>${daysBetween(odOld.dueDate,today())}</b> 天（${esc(odOld.subcontractor||'—')} · ${esc(SRC_LBL[odOld.source])}）`:''}。</li>`:''}
@@ -2214,12 +2208,6 @@ function renderHome(){
     <div class="ocard" style="cursor:default"><span class="cn">03 · Hazards</span><h3>危害種類分布</h3>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${donut}<div class="legend" style="display:grid;gap:3px;flex:1;min-width:150px">${segs.map(x=>`<span><i class="sw" style="background:${x.c}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px" title="${esc(x.n)}">${esc(x.n)}</span><b class="num" style="margin-left:auto">${x.v}</b></span>`).join('')}</div></div>
       <p class="ins">含 SOC / TPC NCR / 政府機關 / NMDC NCR。點選色塊可直接查看該危害種類明細。</p></div>
-  </section>
-  <section class="g2s">
-    <div class="panel" style="display:grid;grid-template-rows:auto 1fr"><div class="ph"><h3>🔔 公告欄 Announcements</h3>${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addAnnouncement()">+ 新增</button>':''}</div>
-      <div style="max-height:280px;overflow:auto;display:grid;gap:0;align-content:start">${state.ann.length?state.ann.map(a=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">${a.priority==='high'?'<span class="st od">重要</span>':'<span class="st" style="color:var(--ink2);background:var(--sf2)">一般</span>'}<span style="display:flex;align-items:center;gap:6px"><span class="ref hint">${esc(a.date)}</span>${isAdmin?`<button class="btn-ghost btn-sm" onclick="delAnn(${a.id})">🗑</button>`:''}</span></div><div style="font-size:13.5px;line-height:1.6;color:var(--ink2)">${a.content}</div></div>`).join(''):'<p class="hint">目前沒有公告</p>'}</div></div>
-    <div class="panel" style="display:grid;grid-template-rows:auto 1fr"><div class="ph"><h3>📋 追蹤事項 Tracking</h3><span style="display:flex;gap:6px">${isAdmin?'<button class="btn btn-pri btn-sm" onclick="addTracking()">+ 新增</button>':''}<button class="btn btn-def btn-sm" data-act="tab" data-k="tracking">全部 →</button></span></div>
-      <div style="max-height:280px;overflow:auto">${state.trk.map(t=>{const odT=t.status!=='done'&&t.deadline&&t.deadline<today();return `<div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${t.status==='done'?'text-decoration:line-through;opacity:.6':''}">${esc(t.item)}</div><div class="hint" style="font-size:11.5px">${esc((t.assignees||[]).join(', '))} · <span style="color:${odT?'var(--open)':'inherit'}">${esc(t.deadline||'')}${odT?' 逾期':''}</span></div></div>${t.status==='done'?'<span class="st c">完成</span>':t.status==='in-progress'?'<span class="st" style="color:var(--obs);background:#e3edfb">進行中</span>':'<span class="st o">待辦</span>'}</div>`;}).join('')}</div></div>
   </section>
   ${sheetLoaded&&kpi.monthlyManpower.length?`<section class="panel"><div class="ph"><h3>👷 台中 / 通霄 月出工人次</h3><span class="hint">Monthly manpower by site</span></div><div class="chartbox" style="--h:230px"><canvas id="locMpChart"></canvas></div>
     <div class="sx" style="margin-top:10px"><table class="tbl"><thead><tr><th>月份</th>${kpi.monthlyManpower.map(m=>`<th style="text-align:center">${m.month.substring(2)}</th>`).join('')}</tr></thead><tbody>
