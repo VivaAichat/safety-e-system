@@ -365,6 +365,7 @@ footer.ft{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16
 .ringc.mag::after{top:16px;right:8px}
 .tile.mag::after{top:20px;right:10px}
 .tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rings{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 
 </style>
 </head>
@@ -427,7 +428,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbw-8arEgdKrSUo10TCt0wVh
 const TAB_NMDC_PENALTY = "NMDC penalty";
 const TAB_NMDC_NCR     = "NMDC NCR";
 // 危害種類/缺失統計只採計這三個來源；NMDC Penalty / NMDC NCR 一律不混入
-const SAFETY_SOURCES = ['SOC','TPC NCR','Gov'];
+const SAFETY_SOURCES = ['SOC','TPC NCR','POE NCR','Gov'];
 const NMDC_LOGO = "data:image/jpeg;base64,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";
 
 let TEAM = ["Sam","Daniel","Yong","Jin","Ben","Elson","Jeffrey","Vic","Noah","Jet","Sue"];
@@ -781,7 +782,7 @@ function processSheetData(socRows, tpcRows, mpData, govRows, penRows, ncrRows) {
     const desc = row.description || '';
     const dtStr = defectType.toLowerCase();
     const isClosed = row.is_closed === '是' || row.is_closed === true || String(row.is_closed).includes('是');
-    g.allData.push({ id: 'TPC-'+idx, date: row.issue_date || '', type: type, defectCategory: dc, subcontractor: matchedSub || contractor, category: defectType, location: row.area || '', description: desc, solved: isClosed, lsr: false, penaltyAmount: penaltyAmount, ncrNo: row.ncr_no || '', dueDate: row.due_date || '', source: 'TPC NCR', isPTWViolation: dtStr.includes('工作許可') || dtStr.includes('ptw') || dtStr.includes('permit') });
+    g.allData.push({ id: 'TPC-'+idx, date: row.issue_date || '', type: type, defectCategory: dc, subcontractor: matchedSub || contractor, category: defectType, location: row.area || '', description: desc, solved: isClosed, lsr: false, penaltyAmount: penaltyAmount, ncrNo: row.ncr_no || '', dueDate: row.due_date || '', issuer: (String(row.issuer||'').trim().toUpperCase()==='POE'?'POE':'TPC'), department: row.department || '', inspType: inspType, source: (String(row.issuer||'').trim().toUpperCase()==='POE'?'POE NCR':'TPC NCR'), isPTWViolation: dtStr.includes('工作許可') || dtStr.includes('ptw') || dtStr.includes('permit') });
   });
 
   govRows.forEach((row, idx) => {
@@ -878,6 +879,8 @@ function calcKPI(startDate, endDate, source, subFilter, locFilter, dcFilter) {
   const closed    = defects.filter(d => d.solved);
   const socDef    = filtered.filter(d => d.source === 'SOC' && (d.type === '缺點' || d.type === '罰單'));
   const tpcDef    = filtered.filter(d => d.source === 'TPC NCR' && (d.type === '缺點' || d.type === '罰單'));
+  const poeDef    = filtered.filter(d => d.source === 'POE NCR' && (d.type === '缺點' || d.type === '罰單'));
+  const poePen    = filtered.filter(d => d.source === 'POE NCR' && d.type === '罰單');
   const govDef    = filtered.filter(d => d.source === 'Gov' && (d.type === '缺點' || d.type === '罰單'));
   const tpcPen    = filtered.filter(d => d.source === 'TPC NCR' && d.type === '罰單');
   const govPen    = filtered.filter(d => d.source === 'Gov' && (d.type === '罰單' || d.penaltyAmount > 0));
@@ -888,6 +891,8 @@ function calcKPI(startDate, endDate, source, subFilter, locFilter, dcFilter) {
   const closureRate = defects.length > 0 ? (closed.length / defects.length) * 100 : 0;
   const socClosure = socDef.length > 0 ? (socDef.filter(d=>d.solved).length / socDef.length) * 100 : 0;
   const tpcClosure = tpcDef.length > 0 ? (tpcDef.filter(d=>d.solved).length / tpcDef.length) * 100 : 0;
+  const poeClosure = poeDef.length > 0 ? (poeDef.filter(d=>d.solved).length / poeDef.length) * 100 : 0;
+  let poePenalty = 0; poePen.forEach(i => poePenalty += parseFloat(i.penaltyAmount) || 0);
 
   const ptwViolations = allDefects.filter(d => d.isPTWViolation).length;
   const ptwRate = allDefects.length > 0 ? Math.max(0, (1 - ptwViolations / allDefects.length) * 100) : 100;
@@ -968,7 +973,7 @@ function calcKPI(startDate, endDate, source, subFilter, locFilter, dcFilter) {
 
   return {
     summary: {
-      totalSOC: socDef.length, totalNCR: tpcDef.length, totalGov: govDef.length,
+      totalSOC: socDef.length, totalNCR: tpcDef.length, totalPOE: poeDef.length, totalGov: govDef.length, poeClosure: poeClosure, poePenalty: poePenalty,
       totalDefects: defects.length, positives: positives.length, closureRate: closureRate,
       socClosure: socClosure, tpcClosure: tpcClosure,
       manpower: totalPeople, safeHours: totalHours,
@@ -1122,12 +1127,13 @@ function renderSOCTable(items) {
 function renderTPCTable(items) {
   const todayStr = new Date().toISOString().slice(0,10);
   return `<div class="card"><div style="overflow-x:auto"><table class="tbl">
-    <thead><tr><th>管登編號</th><th>日期</th><th>承攬商</th><th>開立總類</th><th>缺失種類</th><th>內容</th><th>改善期限</th><th>罰款</th></tr></thead>
+    <thead><tr><th>開立單位</th><th>管登編號</th><th>日期</th><th>承攬商</th><th>開立總類</th><th>缺失種類</th><th>內容</th><th>改善期限</th><th>罰款</th></tr></thead>
     <tbody>${items.length > 0 ? items.map(d => {
       const overdue = d.dueDate && d.dueDate < todayStr;
       const noDue = !d.dueDate;
       return `
       <tr style="${overdue?'background:rgba(239,68,68,.05)':''}">
+        <td style="white-space:nowrap"><span class="srcb" style="background:${d.issuer==='POE'?'#b0408a':'#7c5cc4'}">${d.issuer||'TPC'}</span>${d.department&&d.department!==d.issuer?`<div class="hint" style="font-size:11px">${d.department}</div>`:''}</td>
         <td style="font-family:var(--mono);font-weight:600;color:var(--blue)">${d.ncrNo||'-'}</td>
         <td style="white-space:nowrap">${d.date||'-'}</td>
         <td style="font-weight:600">${d.subcontractor||'-'}</td>
@@ -1137,7 +1143,7 @@ function renderTPCTable(items) {
         <td style="white-space:nowrap;font-family:var(--mono);color:${overdue?'var(--red)':noDue?'var(--textMut)':'var(--text)'};font-weight:${overdue?'700':'400'}">${d.dueDate||'-'}${overdue?' ⚠️ 逾期':''}</td>
         <td style="font-family:var(--mono);color:${d.penaltyAmount?'var(--red)':'var(--textMut)'}">${d.penaltyAmount ? 'NT$'+d.penaltyAmount.toLocaleString() : '-'}</td>
       </tr>`;
-    }).join('') : '<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--textMut)">全部已結案 🎉</td></tr>'}</tbody>
+    }).join('') : '<tr><td colspan="9" style="text-align:center;padding:36px;color:var(--textMut)">全部已結案 🎉</td></tr>'}</tbody>
   </table></div></div>`;
 }
 
@@ -2046,9 +2052,9 @@ const PAGE_META = {
   kpiforms:{t:"KPI 表單 Forms",q:"BSA / PTW / HIP / RA 表單填寫、列印與統計。"},
   tools:{t:"工具 Tools",q:"常用工具與計算器。"}
 };
-const SRC_ALL = ['SOC','TPC NCR','Gov','NMDC NCR'];
-const SRC_LBL = {'SOC':'SOC','TPC NCR':'TPC NCR','Gov':'政府機關','NMDC NCR':'NMDC NCR','NMDC Penalty':'NMDC 罰款'};
-const SRC_C = {'SOC':'#0a6a82','TPC NCR':'#7c5cc4','Gov':'#2a6fdb','NMDC NCR':'#07a152','NMDC Penalty':'#c25e00'};
+const SRC_ALL = ['SOC','TPC NCR','POE NCR','Gov','NMDC NCR'];
+const SRC_LBL = {'SOC':'SOC','TPC NCR':'TPC NCR','POE NCR':'POE NCR','Gov':'政府機關','NMDC NCR':'NMDC NCR','NMDC Penalty':'NMDC 罰款'};
+const SRC_C = {'SOC':'#0a6a82','TPC NCR':'#7c5cc4','POE NCR':'#b0408a','Gov':'#2a6fdb','NMDC NCR':'#07a152','NMDC Penalty':'#c25e00'};
 const C_COND = '#e08a00', C_ACT = '#a8201a', C_OTH = '#9aa8b3';
 let srcSel = new Set(SRC_ALL);
 const FLT = {start:'',end:'',sub:'All',loc:'All'};
@@ -2161,9 +2167,9 @@ function renderHome(){
   const kpi=calcKPI(range.start,range.end,'All','All','All','All'), s=kpi.summary;
   const all=sheetLoaded?gsheetData.allData:[];
   const openBy=src=>all.filter(d=>d.source===src&&d.type!=='優點'&&!d.solved);
-  const oSOC=openBy('SOC'),oTPC=openBy('TPC NCR'),oGov=openBy('Gov');
+  const oSOC=openBy('SOC'),oTPC=openBy('TPC NCR'),oPOE=openBy('POE NCR'),oGov=openBy('Gov');
   const oN=sheetLoaded?dedupeNmdcNcr(all.filter(d=>d.source==='NMDC NCR')).filter(d=>!d.solved):[];
-  const openAll=[...oSOC,...oTPC,...oGov], od=[...oTPC,...oGov,...oN].filter(isOD);
+  const openAll=[...oSOC,...oTPC,...oPOE,...oGov], od=[...oTPC,...oPOE,...oGov,...oN].filter(isOD);
   const F0={start:range.start,end:range.end,sub:'All',loc:'All',src:SRC_ALL.slice()};
   const L=scope(F0), byC=[...groupBy(L,d=>d.subcontractor)].map(([n,l])=>({n,...stat(l)})).sort((a,b)=>b.o-a.o||b.cnt-a.cnt);
   const byH=[...groupBy(L,d=>d.category)].map(([n,l])=>({n,v:l.length})).sort((a,b)=>b.v-a.v);
@@ -2178,9 +2184,9 @@ function renderHome(){
 
   el.innerHTML=`${loadingBlock()}
   ${kstrip([
-    {l:'待處理缺失',v:fmt(openAll.length),s:`SOC ${oSOC.length} · TPC ${oTPC.length} · Gov ${oGov.length}`,kc:'var(--open)',c:'var(--open)',act:'tab',k:'deficiency'},
-    {l:'逾期未改善',v:fmt(od.length),s:'TPC / Gov / NMDC NCR',kc:'var(--maj)',c:od.length?'var(--maj)':'var(--closed)',act:'tab',k:'deficiency'},
-    {l:'結案率 (SOC/TPC/Gov)',v:kpi.ncrClosure.toFixed(1)+'%',s:'全期累計',kc:stCol(kpi.ncrClosure),m:kpi.ncrClosure,mc:stCol(kpi.ncrClosure)},
+    {l:'待處理缺失',v:fmt(openAll.length),s:`SOC ${oSOC.length} · TPC ${oTPC.length} · POE ${oPOE.length} · Gov ${oGov.length}`,kc:'var(--open)',c:'var(--open)',act:'tab',k:'deficiency'},
+    {l:'逾期未改善',v:fmt(od.length),s:'TPC / POE / Gov / NMDC NCR',kc:'var(--maj)',c:od.length?'var(--maj)':'var(--closed)',act:'tab',k:'deficiency'},
+    {l:'結案率 (SOC/TPC/POE/Gov)',v:kpi.ncrClosure.toFixed(1)+'%',s:'全期累計',kc:stCol(kpi.ncrClosure),m:kpi.ncrClosure,mc:stCol(kpi.ncrClosure)},
     {l:'NMDC NCR 未結',v:fmt(oN.length),s:`結案率 ${nmdcCl.toFixed(1)}%`,kc:'var(--nmdc)'},
     {l:'累計人次',v:s.totalPeople?fmt(s.totalPeople):'—',s:'Manpower',kc:'var(--obs)'},
     {l:'安全工時',v:s.totalHours?fmt(s.totalHours):'—',s:'Safe man-hours',kc:'var(--closed)'},
@@ -2193,15 +2199,15 @@ function renderHome(){
   </ul><div class="acts"><button type="button" class="pillbtn" data-act="tab" data-k="deficiency">前往缺失管理 ${ARROW}</button><button type="button" class="pillbtn" data-act="tab" data-k="contractors">承攬商分析 ${ARROW}</button><button type="button" class="pillbtn" data-act="tab" data-k="insights">管理洞察 ${ARROW}</button></div></section>`:''}
   <section class="g3">
     <button type="button" class="ocard" data-act="tab" data-k="dashboard"><span class="cn">03 · Dashboard</span><h3>結案率 Closure</h3>
-      <div class="dp">${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['NMDC NCR',nmdcCl]].map(x=>`<div><b class="num" style="color:${stCol(x[1])}">${x[1].toFixed(1)}%</b><span>${x[0]}</span></div>`).join('')}</div>
-      ${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['NMDC NCR',nmdcCl]].map(x=>`<div style="display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;font-size:12px"><span class="hint">${x[0]}</span>${meter([[x[1],stCol(x[1])]])}</div>`).join('')}
+      <div class="dp">${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['POE NCR',s.poeClosure||0],['NMDC NCR',nmdcCl]].map(x=>`<div><b class="num" style="color:${stCol(x[1])}">${x[1].toFixed(1)}%</b><span>${x[0]}</span></div>`).join('')}</div>
+      ${[['SOC',s.socClosure],['TPC NCR',s.tpcClosure],['POE NCR',s.poeClosure||0],['NMDC NCR',nmdcCl]].map(x=>`<div style="display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;font-size:12px"><span class="hint">${x[0]}</span>${meter([[x[1],stCol(x[1])]])}</div>`).join('')}
       <p class="ins">目標：結案率 ≥ 95%（綠）；80–95% 注意（橘）；&lt; 80% 需改善（紅）。</p><span class="go">查看儀表板 ${ARROW}</span></button>
     <button type="button" class="ocard" data-act="tab" data-k="contractors"><span class="cn">04 · Contractors</span><h3>未結缺失 · 前五大承攬商</h3>
       ${byC.length?vbars(byC.slice(0,5).map(x=>({label:x.n,segs:[[x.od,'var(--maj)','逾期 '+x.od],[x.o-x.od,'var(--open)','未結 '+(x.o-x.od)]],val:`<b>${x.o}</b>`})),Math.max(byC[0].o,1),{mini:true}):'<p class="hint">尚無資料</p>'}
       ${legend([['逾期','var(--maj)'],['未結（未逾期）','var(--open)']])}<span class="go">查看承攬商分析 ${ARROW}</span></button>
     <div class="ocard" style="cursor:default"><span class="cn">03 · Hazards</span><h3>危害種類分布</h3>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${donut}<div class="legend" style="display:grid;gap:3px;flex:1;min-width:150px">${segs.map(x=>`<span><i class="sw" style="background:${x.c}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px" title="${esc(x.n)}">${esc(x.n)}</span><b class="num" style="margin-left:auto">${x.v}</b></span>`).join('')}</div></div>
-      <p class="ins">含 SOC / TPC NCR / 政府機關 / NMDC NCR。點選色塊可直接查看該危害種類明細。</p></div>
+      <p class="ins">含 SOC / TPC NCR / POE NCR / 政府機關 / NMDC NCR。點選色塊可直接查看該危害種類明細。</p></div>
   </section>
   ${sheetLoaded&&kpi.monthlyManpower.length?`<section class="panel"><div class="ph"><h3>👷 台中 / 通霄 月出工人次</h3><span class="hint">Monthly manpower by site</span></div><div class="chartbox" style="--h:230px"><canvas id="locMpChart"></canvas></div>
     <div class="sx" style="margin-top:10px"><table class="tbl"><thead><tr><th>月份</th>${kpi.monthlyManpower.map(m=>`<th style="text-align:center">${m.month.substring(2)}</th>`).join('')}</tr></thead><tbody>
@@ -2282,18 +2288,19 @@ function renderDashboard(){
   const tc=L.filter(d=>d.defectCategory==='Condition'), ta=L.filter(d=>d.defectCategory==='Action');
   const has=s=>f.src.includes(s);
   el.innerHTML=`${fbar()}
-  <p class="note">ℹ️「缺失統計／結案率」沿用原定義，僅涵蓋 <b>SOC · TPC NCR · 政府機關</b>；危害種類、承攬商與明細另含 <b>NMDC NCR</b>（同一改善單編號計 1 筆）。NMDC 罰款獨立統計於下方。</p>
+  <p class="note">ℹ️「缺失統計／結案率」沿用原定義，僅涵蓋 <b>SOC · TPC NCR · POE NCR · 政府機關</b>（TPC NCR 依「開立單位」拆分：TPC 自行開立 / POE 開立）；危害種類、承攬商與明細另含 <b>NMDC NCR</b>（同一改善單編號計 1 筆）。NMDC 罰款獨立統計於下方。</p>
   ${kstrip([
     {l:'SOC 缺失',v:fmt(s.totalSOC),s:`結案率 ${s.socClosure.toFixed(1)}%`,kc:SRC_C.SOC,act:has('SOC')?'src':null,k:'SOC'},
-    {l:'TPC 缺失',v:fmt(s.totalNCR),s:`結案率 ${s.tpcClosure.toFixed(1)}%`,kc:SRC_C['TPC NCR'],act:has('TPC NCR')?'src':null,k:'TPC NCR'},
+    {l:'TPC 缺失（台電開立）',v:fmt(s.totalNCR),s:`結案率 ${s.tpcClosure.toFixed(1)}%`,kc:SRC_C['TPC NCR'],act:has('TPC NCR')?'src':null,k:'TPC NCR'},
+    {l:'POE 缺失',v:fmt(s.totalPOE||0),s:`結案率 ${(s.poeClosure||0).toFixed(1)}%`,kc:SRC_C['POE NCR'],act:has('POE NCR')?'src':null,k:'POE NCR'},
     {l:'政府機關',v:fmt(s.totalGov||0),s:'Gov inspections',kc:SRC_C.Gov,act:has('Gov')?'src':null,k:'Gov'},
-    {l:'總缺失',v:fmt(s.totalDefects),s:'SOC + TPC + Gov',kc:'var(--open)'},
+    {l:'總缺失',v:fmt(s.totalDefects),s:'SOC + TPC + POE + Gov',kc:'var(--open)'},
     {l:'優點',v:fmt(s.positives),s:'Good practice',kc:'var(--closed)',c:'var(--closed)'},
     {l:'結案率',v:s.closureRate.toFixed(1)+'%',s:`${fmt(s.totalDefects-(s.conditionOpen+s.actionOpen)>=0?Math.round(s.totalDefects*s.closureRate/100):0)} / ${fmt(s.totalDefects)} 已結`,kc:stCol(s.closureRate),m:s.closureRate,mc:stCol(s.closureRate)}
   ],'Deficiency totals')}
   <section class="g2s">
     <div class="panel"><div class="ph"><h3>結案率 Closure</h3><span class="hint">點選圓環查看未結案明細</span></div>
-      <div class="rings">${ring(s.socClosure,stCol(s.socClosure),'SOC',`${s.totalSOC} 項`,'srco','SOC',0)}${ring(s.tpcClosure,stCol(s.tpcClosure),'TPC NCR',`${s.totalNCR} 項`,'srco','TPC NCR',1)}${ring(s.nmdcNcrClosure||0,stCol(s.nmdcNcrClosure||0),'NMDC NCR',`${s.nmdcNcrTotal||0} 張`,'srco','NMDC NCR',2)}</div></div>
+      <div class="rings">${ring(s.socClosure,stCol(s.socClosure),'SOC',`${s.totalSOC} 項`,'srco','SOC',0)}${ring(s.tpcClosure,stCol(s.tpcClosure),'TPC NCR',`${s.totalNCR} 項`,'srco','TPC NCR',1)}${ring(s.poeClosure||0,stCol(s.poeClosure||0),'POE NCR',`${s.totalPOE||0} 項`,'srco','POE NCR',2)}${ring(s.nmdcNcrClosure||0,stCol(s.nmdcNcrClosure||0),'NMDC NCR',`${s.nmdcNcrTotal||0} 張`,'srco','NMDC NCR',3)}</div></div>
     <div class="panel"><div class="ph"><h3>缺失改善追蹤</h3><span class="hint">不安全條件 / 不安全行為 · 依篩選範圍</span></div>
       <div class="tiles t2">${[['Condition','open','條件 · 未結',C_COND,tc.filter(d=>!d.solved).length,tc.filter(isOD).length],['Condition','closed','條件 · 已結','var(--closed)',tc.filter(d=>d.solved).length,0],['Action','open','行為 · 未結',C_ACT,ta.filter(d=>!d.solved).length,ta.filter(isOD).length],['Action','closed','行為 · 已結','var(--closed)',ta.filter(d=>d.solved).length,0]].map(x=>{const k=x[0]+'|'+x[1];return `<button type="button" class="tile mag${UI.sel.dc===k?' sel':''}" style="--c:${x[3]}" data-act="dc" data-k="${k}"><span class="l">${x[2]}</span><span class="n num">${fmt(x[4])}</span><span class="s">${x[5]?`<span class="od">${x[5]} 逾期</span>`:'&nbsp;'}</span></button>`;}).join('')}</div></div>
   </section>
@@ -2308,13 +2315,13 @@ function renderDashboard(){
       {l:'累計人次',v:s.totalPeople?fmt(s.totalPeople):'—',s:'Manpower',kc:'var(--ink2)'},
       {l:'累計工時',v:s.totalHours?fmt(s.totalHours):'—',s:'Man-hours',kc:'var(--ink2)'}
     ],'Lagging indicators')}
-    <div class="legend" style="margin-top:10px;gap:6px 22px"><span>TPC 罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.penaltyAmount||0)}</b></span><span>政府機關罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.govPenalty||0)}</b></span><span>違反保命原則 (SOC) <b class="num">${s.lsrViolations}</b></span></div></section>
+    <div class="legend" style="margin-top:10px;gap:6px 22px"><span>TPC 罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.penaltyAmount||0)}</b></span><span>POE 罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.poePenalty||0)}</b></span><span>政府機關罰款 <b class="num" style="color:var(--maj)">NT$${fmt(s.govPenalty||0)}</b></span><span>違反保命原則 (SOC) <b class="num">${s.lsrViolations}</b></span></div></section>
   <section class="g2">
     <div class="panel"><div class="ph"><h3>危害種類排名</h3><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select onchange="_catTopN=this.value;UI.more.haz=false;rerender()" style="padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px">${['10','15','20','all'].map(v=>`<option value="${v}"${_catTopN===v?' selected':''}>${v==='all'?'全部':'Top '+v}</option>`).join('')}</select><button class="btn btn-def btn-sm" onclick="downloadCatChartHi()">⬇ 簡報圖</button></span></div>
       ${legend([['不安全條件',C_COND],['不安全行為',C_ACT],['其他',C_OTH]])}<div style="height:8px"></div>
       ${byH.length?vbars(shH.map(x=>({label:x.n,segs:[[x.cond,C_COND,'條件 '+x.cond],[x.act,C_ACT,'行為 '+x.act],[x.l.length-x.cond-x.act,C_OTH,'其他 '+(x.l.length-x.cond-x.act)]],val:`<b>${x.l.length}</b> · ${pct(x.l.length,N,0)}%`,act:'haz',k:x.n,sel:UI.sel.haz===x.n})),hmax,{lw:'200px',vw:'86px'}):'<p class="empty">無資料</p>'}
       ${byH.length>lim&&_catTopN!=='all'?moreBtn('haz',byH.length,lim):''}</div>
-    <div class="panel"><div class="ph"><h3>月度趨勢</h3><span class="hint">SOC vs. NCR（TPC + 政府機關）</span></div><div class="chartbox" style="--h:${Math.max(300,Math.min(shH.length,20)*27)}px"><canvas id="trendCanvas"></canvas></div></div>
+    <div class="panel"><div class="ph"><h3>月度趨勢</h3><span class="hint">SOC vs. NCR（TPC + POE + 政府機關）</span></div><div class="chartbox" style="--h:${Math.max(300,Math.min(shH.length,20)*27)}px"><canvas id="trendCanvas"></canvas></div></div>
   </section>
   <section class="panel"><div class="ph"><h3>危害種類每月走勢</h3><span class="hint">選「總體」或單選 / 複選各危害種類</span></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px"><button type="button" class="chip${hazTotal?' on':''}" onclick="toggleHazTotal()"><i class="dot" style="background:#0e1c26"></i>總體</button><span style="width:1px;height:18px;background:var(--line);margin:0 4px"></span>
@@ -2335,7 +2342,7 @@ function renderDashboard(){
 
   mkChart('trendCanvas',{type:'line',data:{labels:kpi.monthly.length?kpi.monthly.map(m=>m.m):['無資料'],datasets:[
     {label:'SOC',data:kpi.monthly.map(m=>m.soc),borderColor:'#0a6a82',backgroundColor:'rgba(10,106,130,.12)',fill:true,borderWidth:2.2,tension:.35,pointRadius:2.5},
-    {label:'NCR (TPC+Gov)',data:kpi.monthly.map(m=>m.ncr),borderColor:'#7c5cc4',backgroundColor:'rgba(124,92,196,.10)',fill:true,borderWidth:2.2,tension:.35,pointRadius:2.5}]},
+    {label:'NCR (TPC+POE+Gov)',data:kpi.monthly.map(m=>m.ncr),borderColor:'#7c5cc4',backgroundColor:'rgba(124,92,196,.10)',fill:true,borderWidth:2.2,tension:.35,pointRadius:2.5}]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#e6ecef'}}}}});
   const ds=[]; if(hazTotal) ds.push({label:'總體',data:_lastHaz.total,borderColor:'#0e1c26',backgroundColor:'#0e1c26',borderWidth:2.6,tension:.3,pointRadius:2});
   _lastHaz.cats.forEach((c,i)=>{ if(hazSel.has(c.name)){ const col=PAL[i%PAL.length]; ds.push({label:c.name,data:c.data,borderColor:col,backgroundColor:col,borderWidth:2,tension:.3,pointRadius:2}); } });
@@ -2391,8 +2398,8 @@ function renderContractors(){
   <section class="g2">
     <div class="panel"><div class="ph"><h3>各承攬商缺失</h3>${legend([['逾期','var(--maj)'],['未結','var(--open)'],['已結','var(--closed)']])}</div>
       ${C.length?vbars(shC.map(x=>({label:x.n,segs:[[x.od,'var(--maj)','逾期 '+x.od],[x.o-x.od,'var(--open)','未結 '+(x.o-x.od)],[x.c,'var(--closed)','已結 '+x.c]],val:`<b>${x.cnt}</b> · ${x.o} 未結`,act:'sub',k:x.n,sel:UI.sel.sub===x.n})),cmax,{lw:'190px',vw:'104px'}):'<p class="empty">無資料</p>'}${moreBtn('cb',C.length,limC)}</div>
-    <div class="panel"><div class="ph"><h3>🌟 優點排名 Good practice</h3>${legend([['SOC','#0a6a82'],['TPC / Gov','#7c5cc4']])}</div>
-      ${pos.length?vbars(pos.slice(0,12).map(x=>({label:x.name,segs:[[x.soc,'#0a6a82','SOC '+x.soc],[x.tpc,'#7c5cc4','TPC/Gov '+x.tpc]],val:`<b>${x.count}</b>`})),pmax,{lw:'190px',vw:'60px'}):'<p class="empty">無優點紀錄</p>'}</div>
+    <div class="panel"><div class="ph"><h3>🌟 優點排名 Good practice</h3>${legend([['SOC','#0a6a82'],['TPC / POE / Gov','#7c5cc4']])}</div>
+      ${pos.length?vbars(pos.slice(0,12).map(x=>({label:x.name,segs:[[x.soc,'#0a6a82','SOC '+x.soc],[x.tpc,'#7c5cc4','TPC/POE/Gov '+x.tpc]],val:`<b>${x.count}</b>`})),pmax,{lw:'190px',vw:'60px'}):'<p class="empty">無優點紀錄</p>'}</div>
   </section>
   <section class="panel"><div class="ph"><h3>承攬商 × 危害種類 熱圖</h3><span class="hint">顏色越深代表件數越多 · 點選格子查看明細</span></div>
     ${C.length?`<div class="sx"><table class="hm"><thead><tr><th class="rl">承攬商</th>${topH.map(h=>`<th title="${esc(h)}">${esc(h)}</th>`).join('')}<th>其他</th><th class="tot">合計</th></tr></thead><tbody>${shR.map(r=>`<tr><td class="rl" title="${esc(r.n)}">${esc(r.n)}</td>${topH.map(h=>cell(r,h)).join('')}${cell(r,'__o')}<td class="tot" style="font-weight:600">${r.cnt}</td></tr>`).join('')}</tbody></table></div>${moreBtn('hm',C.length,limC)}`:'<p class="empty">無資料</p>'}</section>
@@ -2412,9 +2419,10 @@ function renderDeficiency(){
   const g=gsheetData;
   const socOpen=g.allData.filter(d=>d.source==='SOC'&&d.type!=='優點'&&!d.solved);
   const tpcOpen=g.allData.filter(d=>d.source==='TPC NCR'&&d.type!=='優點'&&!d.solved);
+  const poeOpen=g.allData.filter(d=>d.source==='POE NCR'&&d.type!=='優點'&&!d.solved);
   const govOpen=g.allData.filter(d=>d.source==='Gov'&&d.type!=='優點'&&!d.solved);
   const nmdcOpen=dedupeNmdcNcr(g.allData.filter(d=>d.source==='NMDC NCR')).filter(d=>!d.solved);
-  const T=[['soc','SOC 未結案',SRC_C.SOC,socOpen],['tpc','TPC NCR 未結案',SRC_C['TPC NCR'],tpcOpen],['gov','政府機關 未結案',SRC_C.Gov,govOpen],['nmdc','NMDC NCR 未結案',SRC_C['NMDC NCR'],nmdcOpen]];
+  const T=[['soc','SOC 未結案',SRC_C.SOC,socOpen],['tpc','TPC NCR 未結案（台電開立）',SRC_C['TPC NCR'],tpcOpen],['poe','POE NCR 未結案（POE 開立）',SRC_C['POE NCR'],poeOpen],['gov','政府機關 未結案',SRC_C.Gov,govOpen],['nmdc','NMDC NCR 未結案',SRC_C['NMDC NCR'],nmdcOpen]];
   const cur=T.find(t=>t[0]===defTab)||T[0];
   const q=defQ.trim().toLowerCase();
   const items=q?cur[3].filter(d=>[d.subcontractor,d.location,d.category,d.description,d.ncrNo,d.docNo,d.issuer,d.preparer].some(v=>String(v||'').toLowerCase().includes(q))):cur[3];
@@ -2422,7 +2430,7 @@ function renderDeficiency(){
   el.innerHTML=`<div class="tiles">${T.map(t=>{const od=t[3].filter(isOD).length;return `<button type="button" class="tile${defTab===t[0]?' sel':''}" style="--c:${t[2]}" onclick="defTab='${t[0]}';renderDeficiency()"><span class="l">${t[1]}</span><span class="n num">${t[3].length}</span><span class="s">${od?`<span class="od">⚠ ${od} 逾期</span>`:'無逾期'}</span></button>`;}).join('')}</div>
   <section class="det"><div class="det-h"><div><div class="eb">Open register</div><h3>${cur[1]}</h3></div><span class="s">${items.length} 筆${q?`（搜尋「${esc(defQ)}」）`:''} · 逾期優先排序</span>
     <div style="display:flex;gap:8px;align-items:center"><input id="defSearch" type="search" placeholder="搜尋承攬商、地點、內容…" value="${esc(defQ)}" oninput="defQ=this.value;clearTimeout(window._dq);window._dq=setTimeout(()=>{renderDeficiency();const i=$id('defSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="padding:6px 10px;border-radius:5px;border:1px solid #3a4d5a;background:#14283a;color:#fff;font-size:12.5px;min-width:220px"></div></div>
-    <div class="det-b" style="max-height:none">${defTab==='soc'?renderSOCTable(sorted):defTab==='tpc'?renderTPCTable(sorted):defTab==='nmdc'?renderNmdcNcrTable(sorted):renderGovTable(sorted)}</div></section>`;
+    <div class="det-b" style="max-height:none">${defTab==='soc'?renderSOCTable(sorted):(defTab==='tpc'||defTab==='poe')?renderTPCTable(sorted):defTab==='nmdc'?renderNmdcNcrTable(sorted):renderGovTable(sorted)}</div></section>`;
 }
 
 // ── chart helper ────────────────────────────────────────────────────
@@ -2432,7 +2440,7 @@ function statCard(icon,label,value,sub,color){ return `<div class="card" style="
 function gaugeCard(label,value,max,color){ return ring(max>10?value:value/max*100,color,label,'',null,'',0); }
 
 // ── navigation ──────────────────────────────────────────────────────
-function navCount(id){ if(!sheetLoaded) return 0; if(id==='deficiency'){ const a=gsheetData.allData; return a.filter(d=>['TPC NCR','Gov'].includes(d.source)&&d.type!=='優點'&&isOD(d)).length + dedupeNmdcNcr(a.filter(d=>d.source==='NMDC NCR')).filter(isOD).length; } return 0; }
+function navCount(id){ if(!sheetLoaded) return 0; if(id==='deficiency'){ const a=gsheetData.allData; return a.filter(d=>['TPC NCR','POE NCR','Gov'].includes(d.source)&&d.type!=='優點'&&isOD(d)).length + dedupeNmdcNcr(a.filter(d=>d.source==='NMDC NCR')).filter(isOD).length; } return 0; }
 function buildNav(){ $id('tabs').innerHTML=NAV.map((n,i)=>{const c=navCount(n.id);return `<button type="button" role="tab" class="tab" aria-selected="${n.id===currentPage}" data-act="tab" data-k="${n.id}"><span class="n">${String(i+1).padStart(2,'0')}</span>${n.label}<span class="en">${n.en}</span>${c?`<span class="cnt" title="逾期項目">${c}</span>`:''}</button>`;}).join(''); }
 function goPage(id){
   if(!NAV.find(n=>n.id===id)) id='home';
